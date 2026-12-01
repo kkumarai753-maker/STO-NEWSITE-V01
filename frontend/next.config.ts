@@ -76,56 +76,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     // The old cart page was folded into the services catalog.
     return [
-      {
-        source: "/services/custom-software-development",
-        destination: "/services/software-development",
-        permanent: true,
-      },
-      {
-        source: "/services/erp-crm-hrms",
-        destination: "/services/software-development",
-        permanent: true,
-      },
-      {
-        source: "/services/saas-development",
-        destination: "/services/software-development",
-        permanent: true,
-      },
-      {
-        source: "/services/seo",
-        destination: "/services/social-media-marketing-branding",
-        permanent: true,
-      },
-      {
-        source: "/services/ai-development",
-        destination: "/services/ai-automation",
-        permanent: true,
-      },
-      {
-        source: "/services/ai-integration",
-        destination: "/services/ai-automation",
-        permanent: true,
-      },
-      {
-        source: "/services/ai-workflow-automation",
-        destination: "/services/ai-automation",
-        permanent: true,
-      },
-      {
-        source: "/services/ai-agents",
-        destination: "/services/ai-automation",
-        permanent: true,
-      },
-      {
-        source: "/services/ai-chatbots",
-        destination: "/services/ai-automation",
-        permanent: true,
-      },
-      {
-        source: "/services/whatsapp-automation",
-        destination: "/services/ai-automation",
-        permanent: true,
-      },
       { source: "/cart", destination: "/services", permanent: true },
     ];
   },

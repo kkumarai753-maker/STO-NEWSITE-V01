@@ -4,6 +4,7 @@ import type {
   FAQPage,
   ItemList,
   Organization,
+  ProfessionalService,
   Service,
   WebPage,
   WebSite,
@@ -114,6 +115,45 @@ export function organizationJsonLd(): Organization {
       "Digital marketing",
       "Lead generation",
     ],
+  };
+}
+
+/**
+ * Local business node for Google's local results and AI assistants answering
+ * "IT / website company in Nagpur". Uses only published details: locality,
+ * phone, email and opening hours shown in the footer.
+ */
+export function localBusinessJsonLd(): ProfessionalService {
+  const logo = absoluteUrl(siteConfig.logo.path);
+  return {
+    "@type": "ProfessionalService",
+    "@id": `${siteConfig.url}/#localbusiness`,
+    name: siteConfig.name,
+    url: pageUrl("/"),
+    description: siteConfig.description,
+    image: logo,
+    logo,
+    telephone: siteConfig.contact.phone,
+    email: siteConfig.contact.email,
+    parentOrganization: { "@id": ORGANIZATION_ID },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Chitnis Nagar",
+      addressLocality: siteConfig.address.locality,
+      addressRegion: siteConfig.address.region,
+      addressCountry: siteConfig.address.country,
+    },
+    areaServed: [
+      { "@type": "City", name: "Nagpur" },
+      { "@type": "Country", name: siteConfig.areaServed },
+    ],
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      opens: "09:00",
+      closes: "19:00",
+    },
+    ...(siteConfig.sameAs.length ? { sameAs: [...siteConfig.sameAs] } : {}),
   };
 }
 

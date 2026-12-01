@@ -12,7 +12,7 @@ import { Navbar } from "@/components/navbar/navbar";
 import { InlineScript } from "@/components/providers/inline-script";
 import { SiteChrome } from "@/components/providers/site-chrome";
 import { JsonLd } from "@/components/seo/json-ld";
-import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { localBusinessJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 // Licensed fonts ship with the project: builds and first paint need no font CDN.
@@ -103,7 +103,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <BackgroundFX />
-        <JsonLd graph={[organizationJsonLd(), websiteJsonLd()]} />
+        <JsonLd graph={[organizationJsonLd(), localBusinessJsonLd(), websiteJsonLd()]} />
         <SiteChrome>
           <Navbar />
         </SiteChrome>

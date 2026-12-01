@@ -8,16 +8,29 @@ import {
 } from "@/data/service-categories";
 import { PageHero } from "@/components/ui/page-hero";
 import { PageSchema } from "@/components/seo/json-ld";
-import { pageMetadata } from "@/lib/seo";
+import { faqJsonLd, pageMetadata, serviceJsonLd } from "@/lib/seo";
+import { faqById } from "@/data/faq";
+import {
+  getServicePage,
+  servicePagesInCategory,
+  standaloneServicePages,
+} from "@/data/service-pages";
+import {
+  ServiceDetailSections,
+  ServiceGuideLinks,
+} from "@/components/services/service-detail";
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return serviceCategories.map((c) => ({ slug: c.id }));
+  return [
+    ...serviceCategories.map((c) => ({ slug: c.id })),
+    ...standaloneServicePages.map((s) => ({ slug: s.slug })),
+  ];
 }
 export async function generateMetadata({
   params,
 }: PageProps<"/services/[slug]">) {
   const { slug } = await params;
-  if (!getServiceCategory(slug)) notFound();
+  if (!getServiceCategory(slug) && !getServicePage(slug)) notFound();
   return pageMetadata(`/services/${slug}`, { ownImage: true });
 }
 export default async function CategoryPage({
@@ -25,10 +38,22 @@ export default async function CategoryPage({
 }: PageProps<"/services/[slug]">) {
   const { slug } = await params;
   const c = getServiceCategory(slug);
-  if (!c) notFound();
+  const detail = getServicePage(slug);
+  if (!c) {
+    if (!detail) notFound();
+    return <StandaloneServicePage slug={slug} />;
+  }
+  const path = `/services/${c.id}`;
   return (
     <>
-      <PageSchema path={`/services/${c.id}`} />
+      <PageSchema
+        path={path}
+        nodes={
+          detail
+            ? [serviceJsonLd(detail), faqJsonLd(detail.faqIds.map(faqById), path)]
+            : []
+        }
+      />
       <PageHero
         path={`/services/${c.id}`}
         eyebrow="Our services"
@@ -83,6 +108,52 @@ export default async function CategoryPage({
           </div>
         </div>
       </section>
+      {detail ? <ServiceDetailSections service={detail} /> : null}
+      <ServiceGuideLinks services={servicePagesInCategory(c.id)} />
+    </>
+  );
+}
+
+function StandaloneServicePage({ slug }: { slug: string }) {
+  const s = getServicePage(slug)!;
+  const path = `/services/${s.slug}`;
+  const [before, after] = s.heading.text.split(s.heading.accent);
+  return (
+    <>
+      <PageSchema
+        path={path}
+        nodes={[serviceJsonLd(s), faqJsonLd(s.faqIds.map(faqById), path)]}
+      />
+      <PageHero
+        path={path}
+        eyebrow={s.eyebrow}
+        showUpdated
+        title={
+          <>
+            {before}
+            <em>{s.heading.accent}</em>
+            {after}
+          </>
+        }
+        lead={s.answer}
+        actions={
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/inquiry"
+              className="rounded-full bg-primary px-6 py-4 font-semibold text-white"
+            >
+              Book a free consultation
+            </Link>
+            <Link
+              href="/build-your-proposal"
+              className="rounded-full border border-line-strong px-6 py-4 font-semibold text-text"
+            >
+              Build Your Proposal
+            </Link>
+          </div>
+        }
+      />
+      <ServiceDetailSections service={s} />
     </>
   );
 }

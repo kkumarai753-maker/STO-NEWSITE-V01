@@ -2,6 +2,7 @@ import { siteConfig } from "@/config/site";
 import { serviceCategories } from "@/data/service-categories";
 import { templates } from "@/data/templates";
 import { articles } from "@/data/blog";
+import { serviceCategoryOf, standaloneServicePages } from "@/data/service-pages";
 
 /**
  * Registry of every public page: the single source for page metadata,
@@ -308,8 +309,22 @@ export const pages: PageEntry[] = [
       description: s.description,
       label: s.name,
       parent: "/services",
-      updated: "2026-11-02",
+      updated: "2026-12-01",
       summary: s.description,
+      group: "services",
+      priority: 0.8,
+      changeFrequency: "monthly",
+    }),
+  ),
+  ...standaloneServicePages.map(
+    (s): PageEntry => ({
+      path: `/services/${s.slug}`,
+      title: s.metaTitle,
+      description: s.metaDescription,
+      label: s.name,
+      parent: `/services/${serviceCategoryOf[s.slug]}`,
+      updated: "2026-12-01",
+      summary: s.summary,
       group: "services",
       priority: 0.8,
       changeFrequency: "monthly",

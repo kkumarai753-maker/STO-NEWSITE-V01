@@ -579,3 +579,28 @@ export const servicePages: ServicePage[] = [
 export function getServicePage(slug: string) {
   return servicePages.find((s) => s.slug === slug);
 }
+
+/** Which service category (data/service-categories.ts) each dedicated page belongs to. */
+export const serviceCategoryOf: Record<string, string> = {
+  "website-development": "website-development",
+  "custom-software-development": "software-development",
+  "erp-crm-hrms": "software-development",
+  "saas-development": "software-development",
+  "ai-development": "ai-automation",
+  "ai-integration": "ai-automation",
+  "ai-workflow-automation": "ai-automation",
+  "ai-agents": "ai-automation",
+  "ai-chatbots": "ai-automation",
+  "whatsapp-automation": "ai-automation",
+  seo: "social-media-marketing-branding",
+};
+
+/** Dedicated pages that live at their own URL (not merged into a category page). */
+export const standaloneServicePages = servicePages.filter(
+  (s) => serviceCategoryOf[s.slug] !== s.slug,
+);
+
+export const servicePagesInCategory = (categoryId: string) =>
+  servicePages.filter(
+    (s) => serviceCategoryOf[s.slug] === categoryId && s.slug !== categoryId,
+  );
