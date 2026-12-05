@@ -218,7 +218,7 @@ export function DemoWebsite({ template: t }: { template: Template }) {
       >
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="text-xs tracking-widest text-[#647477] uppercase">
+            <p className="text-xs tracking-widest text-[#56666a] uppercase">
               {store
                 ? "The essentials"
                 : salon
