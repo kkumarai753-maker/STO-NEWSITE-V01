@@ -64,11 +64,11 @@ export function TemplateGallery({ standalone = false }: { standalone?: boolean }
           <p role="status" aria-live="polite">{visible.length} {visible.length === 1 ? "demo" : "demos"}{filter !== "All" ? ` in ${filter}` : " to explore"}</p>
           <span className="hidden sm:inline">Swipe or use the arrows</span>
         </div>
-        <div ref={track} id="website-demo-slider" role="region" aria-label="Live website demos — swipe or use the arrow buttons" tabIndex={0} className="website-demo-slider mt-4" onKeyDown={(event) => {
+        <div ref={track} id="website-demo-slider" role="region" aria-label="Live website demos — swipe or use the arrow buttons" tabIndex={0} data-reveal="3d" className="website-demo-slider mt-4" onKeyDown={(event) => {
           if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); move(event.key === "ArrowRight" ? 1 : -1); }
         }}>
           {visible.map((demo, index) => (
-            <article key={demo.id} data-demo-card data-category={demo.category} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${visible.length}: ${demo.name}`} className="website-demo-card group relative isolate overflow-hidden rounded-[1.35rem] bg-[#092442]">
+            <div data-tilt="" key={demo.id} data-demo-card data-category={demo.category} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${visible.length}: ${demo.name}`} className="tilt-3d website-demo-card group relative isolate overflow-hidden rounded-[1.35rem] bg-[#092442]">
               {demo.image ? <Image src={demo.image} alt={demo.imageAlt} fill sizes="(min-width:1024px) 32vw,(min-width:640px) 46vw,84vw" className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none" /> : null}
               <div className="demo-card-shade absolute inset-0" aria-hidden />
               <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
@@ -78,7 +78,7 @@ export function TemplateGallery({ standalone = false }: { standalone?: boolean }
                   View Live Demo <ArrowUpRight className="size-4" aria-hidden />
                 </a>
               </div>
-            </article>
+            </div>
           ))}
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">

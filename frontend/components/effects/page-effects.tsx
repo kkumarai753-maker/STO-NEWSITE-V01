@@ -12,6 +12,8 @@ import { useEffect } from "react";
  *  - [data-reveal]     fade/slide in when scrolled into view
  *  - [data-spotlight]  pointer-following border glow (CSS reads --mx/--my)
  *  - [data-magnetic]   subtle magnetic pull toward the pointer
+ *  - [data-tilt]       3D tilt toward the pointer with a moving glare
+ *                      (CSS reads --rx/--ry/--gx/--gy, see .tilt-3d)
  */
 export function PageEffects() {
   useEffect(() => {
@@ -71,6 +73,16 @@ export function PageEffects() {
     let frame = 0;
     let lastEvent: PointerEvent | null = null;
     let magneticEl: HTMLElement | null = null;
+    let tiltEl: HTMLElement | null = null;
+
+    const resetTilt = () => {
+      if (tiltEl) {
+        tiltEl.removeAttribute("data-tilting");
+        tiltEl.style.removeProperty("--rx");
+        tiltEl.style.removeProperty("--ry");
+        tiltEl = null;
+      }
+    };
 
     const resetMagnetic = () => {
       if (magneticEl) {
@@ -92,6 +104,20 @@ export function PageEffects() {
       }
 
       if (reducedMotion) return;
+      const tilt = e.target.closest<HTMLElement>("[data-tilt]");
+      if (tilt !== tiltEl) resetTilt();
+      if (tilt) {
+        tiltEl = tilt;
+        const rect = tilt.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        tilt.setAttribute("data-tilting", "");
+        tilt.style.setProperty("--ry", `${((px - 0.5) * 12).toFixed(2)}deg`);
+        tilt.style.setProperty("--rx", `${((0.5 - py) * 10).toFixed(2)}deg`);
+        tilt.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
+        tilt.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
+      }
+
       const magnetic = e.target.closest<HTMLElement>("[data-magnetic]");
       if (magnetic !== magneticEl) resetMagnetic();
       if (magnetic) {
@@ -107,7 +133,10 @@ export function PageEffects() {
       lastEvent = e;
       if (!frame) frame = requestAnimationFrame(update);
     };
-    const onPointerLeaveWindow = () => resetMagnetic();
+    const onPointerLeaveWindow = () => {
+      resetMagnetic();
+      resetTilt();
+    };
 
     document.addEventListener("pointermove", onPointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onPointerLeaveWindow);
