@@ -72,9 +72,9 @@ export const serviceCategories = [
   {
     id: "social-media-marketing-branding",
     name: "Social Media Marketing & Branding",
-    image: "/services/social-media.jpg",
-    imageAlt: "Social Media Marketing & Branding service illustration",
-    imageBackground: "#ffffff",
+    image: "/services/social-media-marketing.webp",
+    imageAlt: "Megaphone and phone reading \"Make your brand visible\", with social content, paid campaign and local SEO tiles",
+    imageBackground: "#ecf2fb",
     number: "04",
     icon: "megaphone",
     color: "orange",
