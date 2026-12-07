@@ -1367,3 +1367,10 @@ html[data-bg="living"] .bg-fx {
 }
 .tilt-3d[data-tilting]::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .tilt-3d { transform: none; transition: none; } }
+
+/* Partner-company card in the service slider: brand navy with a sunrise glow. */
+.growth-partner-media {
+  background:
+    radial-gradient(70% 60% at 50% 100%, rgb(254 158 2 / 0.45), transparent 70%),
+    linear-gradient(160deg, #0b3a8a, #061a3a);
+}

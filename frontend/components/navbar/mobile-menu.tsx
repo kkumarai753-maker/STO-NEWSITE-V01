@@ -9,6 +9,7 @@ import { LogoFull } from "@/components/brand/logo";
 import { emailHref, phoneHref, siteConfig } from "@/config/site";
 
 import { serviceCategories } from "@/data/service-categories";
+import { growthPartner } from "@/data/partner-sites";
 
 const groups = [
   {
@@ -16,6 +17,7 @@ const groups = [
     items: [
       ...serviceCategories.map((c) => [c.name, `/services/${c.id}`]),
       ["Build Your Proposal", "/build-your-proposal"],
+      [growthPartner.name, growthPartner.href],
     ],
   },
   {
@@ -94,6 +96,19 @@ export function MobileMenu({ transparent = false }: { transparent?: boolean }) {
                 <ul>
                   {group.items.map(([label, href]) => (
                     <li key={href}>
+                      {href.startsWith("http") ? (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener"
+                          onClick={() => setOpen(false)}
+                          className="flex min-h-11 items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm font-medium text-text transition-colors hover:bg-primary-light"
+                        >
+                          {label}
+                          <span className="sr-only"> (opens in a new tab)</span>
+                          <ArrowUpRight className="size-3.5 text-text-subtle" aria-hidden />
+                        </a>
+                      ) : (
                       <Link
                         href={href}
                         onClick={() => setOpen(false)}
@@ -106,6 +121,7 @@ export function MobileMenu({ transparent = false }: { transparent?: boolean }) {
                           aria-hidden
                         />
                       </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

@@ -75,12 +75,24 @@ export function Footer() {
                 <ul className="mt-5 space-y-3">
                   {group.items.map((item) => (
                     <li key={item.label}>
-                      <Link
-                        href={item.href}
-                        className="rounded-sm text-[0.9375rem] text-text-muted transition-colors hover:text-brand"
-                      >
-                        {item.label}
-                      </Link>
+                      {item.external ? (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener"
+                          className="rounded-sm text-[0.9375rem] text-text-muted transition-colors hover:text-brand"
+                        >
+                          {item.label}
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      ) : (
+                        <Link
+                          href={item.href}
+                          className="rounded-sm text-[0.9375rem] text-text-muted transition-colors hover:text-brand"
+                        >
+                          {item.label}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

@@ -5,6 +5,10 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { serviceCategories } from "@/data/service-categories";
+import { growthPartner } from "@/data/partner-sites";
+import { SunMark } from "@/components/brand/logo";
+
+const total = serviceCategories.length + 1;
 
 const descriptions: Record<string, string> = {
   "website-development": "Professional websites and online stores that turn your business into a clear, compelling digital experience.",
@@ -54,7 +58,7 @@ export function CategorySections() {
       <div className="container-page">
         <div className="flex items-end justify-between gap-5">
           <div>
-            <p className="preview-kicker">Four ways to move forward</p>
+            <p className="preview-kicker">Five ways to move forward</p>
             <h2 id="main-services-title" className="mt-3 text-heading-2 text-text">
               Your goals. <em>Our expertise.</em>
             </h2>
@@ -73,7 +77,7 @@ export function CategorySections() {
         </div>
         <div ref={track} id="service-category-slider" role="region" aria-label="Service categories — swipe or use the arrow buttons" tabIndex={0} data-reveal="3d" className="service-category-slider mt-7">
           {serviceCategories.map((category, index) => (
-            <div data-tilt="" key={category.id} id={category.id} data-service-card role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${serviceCategories.length}: ${category.name}`} className="tilt-3d relative service-category-card home-tech-service-card group flex flex-col overflow-hidden rounded-2xl border border-[#bdd4ff]">
+            <div data-tilt="" key={category.id} id={category.id} data-service-card role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${total}: ${category.name}`} className="tilt-3d relative service-category-card home-tech-service-card group flex flex-col overflow-hidden rounded-2xl border border-[#bdd4ff]">
               <Link href={`/services/${category.id}`} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] shrink-0 overflow-hidden" style={{ backgroundColor: category.imageBackground }}>
                 <Image src={category.image} alt="" fill sizes="(min-width:1024px) 33vw,(min-width:640px) 48vw,85vw" className="object-contain transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
               </Link>
@@ -86,12 +90,31 @@ export function CategorySections() {
               </div>
             </div>
           ))}
+          <div data-tilt="" id={growthPartner.id} data-service-card role="group" aria-roledescription="slide" aria-label={`${total} of ${total}: ${growthPartner.name}`} className="tilt-3d relative service-category-card home-tech-service-card group flex flex-col overflow-hidden rounded-2xl border border-[#bdd4ff]">
+            <a href={growthPartner.href} target="_blank" rel="noopener" tabIndex={-1} aria-hidden="true" className="growth-partner-media relative flex aspect-[4/3] shrink-0 flex-col items-center justify-center gap-3 overflow-hidden px-6 text-center">
+              <SunMark className="h-12 transition-transform duration-500 group-hover:scale-[1.06] motion-reduce:transition-none" />
+              <span className="text-lg font-semibold leading-tight tracking-tight text-white">Sunrise Origin<br />Growth Partners</span>
+              <span className="flex flex-wrap justify-center gap-1.5">
+                {growthPartner.highlights.map((item) => (
+                  <span key={item} className="rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-[#e4eeff]">{item}</span>
+                ))}
+              </span>
+            </a>
+            <div className="flex flex-1 flex-col p-5 sm:p-6">
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#a35400] uppercase">Partner company</p>
+              <h3 className="mt-1 text-xl font-semibold leading-snug tracking-tight text-text">{growthPartner.name}</h3>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-text-muted">{growthPartner.description}</p>
+              <a href={growthPartner.href} target="_blank" rel="noopener" aria-label={`Visit ${growthPartner.name} (opens in a new tab)`} className="mt-5 inline-flex min-h-11 items-center justify-between gap-3 rounded-xl border border-primary/30 px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+                Visit website <ArrowUpRight className="size-4" aria-hidden />
+              </a>
+            </div>
+          </div>
         </div>
         <div className="mt-5 flex items-center justify-between gap-4">
-          <p className="text-xs text-text-subtle">Swipe to explore all four categories</p>
+          <p className="text-xs text-text-subtle">Swipe to explore all five categories</p>
           <Link href="/services" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary">All services <ArrowRight className="size-4" aria-hidden /></Link>
         </div>
-        <p className="sr-only" aria-live="polite">Service category {position.active + 1} of {serviceCategories.length}</p>
+        <p className="sr-only" aria-live="polite">Service category {position.active + 1} of {total}</p>
       </div>
     </section>
   );

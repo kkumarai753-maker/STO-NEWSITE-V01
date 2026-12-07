@@ -1,4 +1,5 @@
 import { serviceCategories } from "@/data/service-categories";
+import { growthPartner } from "@/data/partner-sites";
 export type NavItem = {
   label: string;
   href: string;
@@ -6,6 +7,8 @@ export type NavItem = {
   section?: string;
   /** Other paths that should mark this item as current (e.g. sub-pages). */
   match?: string[];
+  /** Another website: opens in a new tab. */
+  external?: boolean;
 };
 
 /** Primary desktop navigation: six links, short enough to never wrap. */
@@ -53,6 +56,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
         href: `/services/${c.id}`,
       })),
       { label: "Build Your Proposal", href: "/build-your-proposal" },
+      { label: growthPartner.name, href: growthPartner.href, external: true },
       { label: "All Services", href: "/services" },
       { label: "Website Templates", href: "/templates" },
       { label: "Free Consultation", href: "/inquiry" },
