@@ -112,7 +112,7 @@ export default function HowWeWorkPage() {
               />
               <div className="mt-10 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
                 <Button asChild size="lg">
-                  <Link href="/inquiry">
+                  <Link href="/build-your-proposal">
                     Start with step 1
                     <ButtonArrow />
                   </Link>

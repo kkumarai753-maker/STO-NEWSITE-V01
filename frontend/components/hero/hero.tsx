@@ -10,7 +10,7 @@ const slides = [
  { label: "Software services", title: "Software That Works the Way You Do.", description: "From customer portals to business dashboards, we build software around your team, your workflow and your goals.", button: "Explore Software Solutions", href: "/services/software-development" },
  { label: "AI automation", title: "Less Repetition. More Possibility.", description: "Automate routine enquiries, follow-ups and everyday tasks—so your team can focus on work that needs a human touch.", button: "Discover AI Automation", href: "/services/ai-automation" },
  { label: "Customer conversations", title: "Be There When Customers Reach Out.", description: "Help customers find answers and take the next step with AI chat assistants that hand over to your team when needed.", button: "Explore AI Assistants", href: "/services/ai-automation" },
- { label: "Working together", title: "AI Supports. People Lead. Businesses Grow.", description: "Combine human judgement with AI assistance to organise information, support decisions and build better customer experiences.", button: "Let’s Build Together", href: "/inquiry" },
+ { label: "Working together", title: "AI Supports. People Lead. Businesses Grow.", description: "Combine human judgement with AI assistance to organise information, support decisions and build better customer experiences.", button: "Let’s Build Together", href: "/build-your-proposal" },
 ];
 const COUNT = slides.length;
 const mod = (n: number) => ((n % COUNT) + COUNT) % COUNT;

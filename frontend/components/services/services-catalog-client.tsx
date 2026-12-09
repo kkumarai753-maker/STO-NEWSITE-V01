@@ -21,14 +21,14 @@ const GROUPS: { id: ServiceItem["group"]; index: string; title: string; href: st
     id: "web",
     index: "01",
     title: "Web & Technology",
-    href: "/web-technology",
+    href: "/services",
     blurb: "Websites, hosting, maintenance, CRM and automation.",
   },
   {
     id: "growth",
     index: "02",
     title: "Digital Marketing & Growth",
-    href: "/digital-growth",
+    href: "/services/social-media-marketing-branding",
     blurb: "Branding, content, reels, advertising, SEO and lead funnels.",
   },
 ];
@@ -142,7 +142,7 @@ export function ServicesCatalogClient({ initialGroup = "all", hideFilter = false
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/inquiry">Request a Quote</Link>
+              <Link href="/build-your-proposal">Request a Quote</Link>
             </Button>
           </div>
         </div>
@@ -153,7 +153,7 @@ export function ServicesCatalogClient({ initialGroup = "all", hideFilter = false
 
 function ServiceRow({ service }: { service: ServiceItem }) {
   const quote = `/contact?service=${encodeURIComponent(service.name)}`;
-  const inquire = `/inquiry?service=${encodeURIComponent(service.name)}`;
+  const inquire = `/build-your-proposal?service=${encodeURIComponent(service.name)}`;
 
   return (
     <li className="group grid gap-5 border-b border-line py-8 sm:grid-cols-[1fr_auto] sm:gap-x-10">

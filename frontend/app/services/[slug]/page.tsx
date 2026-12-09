@@ -139,7 +139,7 @@ function StandaloneServicePage({ slug }: { slug: string }) {
         actions={
           <div className="flex flex-wrap gap-3">
             <Link
-              href="/inquiry"
+              href="/build-your-proposal"
               className="rounded-full bg-primary px-6 py-4 font-semibold text-white"
             >
               Book a free consultation

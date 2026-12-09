@@ -43,7 +43,7 @@ export function Footer() {
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:justify-end">
               <Button asChild size="lg">
-                <Link href="/inquiry">
+                <Link href="/build-your-proposal">
                   Book Consultation
                   <ButtonArrow />
                 </Link>

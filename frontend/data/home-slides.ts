@@ -98,7 +98,7 @@ export const homeSlides: HomeSlide[] = [
     title: "Digital Marketing",
     alt: "Digital Marketing. Help the right customers find, understand and connect with your business: social media content, local SEO, paid campaigns.",
     ...art("04-digital-marketing-social"),
-    links: [cta("Grow your presence", "/digital-growth", 18.958, 37.315)],
+    links: [cta("Grow your presence", "/services/social-media-marketing-branding", 18.958, 37.315)],
   },
   {
     id: "crm-integrations",

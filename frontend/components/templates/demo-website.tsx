@@ -62,7 +62,7 @@ export function DemoWebsite({ template: t }: { template: Template }) {
           Concept demo · Sample content · No real orders or bookings
         </p>
         <Link
-          href={`/inquiry?service=${encodeURIComponent(t.subtitle)}`}
+          href={`/build-your-proposal?service=${encodeURIComponent(t.subtitle)}`}
           className="inline-flex min-h-9 items-center gap-2 font-semibold text-[#ffc078]"
         >
           I like this design
@@ -368,7 +368,7 @@ export function DemoWebsite({ template: t }: { template: Template }) {
             business.
           </p>
           <Link
-            href={`/inquiry?service=${encodeURIComponent(t.subtitle)}`}
+            href={`/build-your-proposal?service=${encodeURIComponent(t.subtitle)}`}
             className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[var(--demo-color)]"
           >
             Discuss a website like this

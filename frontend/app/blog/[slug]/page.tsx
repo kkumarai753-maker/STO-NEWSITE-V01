@@ -44,7 +44,7 @@ export default async function ArticlePage({
           <Link href="/blog" className="text-sm font-medium text-primary">
             ← Back to the notebook
           </Link>
-          <Link href="/inquiry" className="text-sm font-medium text-primary">
+          <Link href="/build-your-proposal" className="text-sm font-medium text-primary">
             Discuss your project →
           </Link>
         </div>

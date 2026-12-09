@@ -44,7 +44,7 @@ export const mobileNav: NavItem[] = [
 
 export const primaryCta: NavItem = {
   label: "Free Consultation",
-  href: "/inquiry",
+  href: "/build-your-proposal",
 };
 
 export const footerNav: { title: string; items: NavItem[] }[] = [
@@ -59,7 +59,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { label: growthPartner.name, href: growthPartner.href, external: true },
       { label: "All Services", href: "/services" },
       { label: "Our Work", href: "/templates" },
-      { label: "Free Consultation", href: "/inquiry" },
+      { label: "Free Consultation", href: "/build-your-proposal" },
     ],
   },
   {
@@ -76,7 +76,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     title: "Contact & Policies",
     items: [
       { label: "Contact Us", href: "/contact" },
-      { label: "Free Consultation", href: "/inquiry" },
+      { label: "Free Consultation", href: "/build-your-proposal" },
       { label: "Terms & Conditions", href: "/terms" },
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Cookie Policy", href: "/cookies" },

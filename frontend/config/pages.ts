@@ -164,6 +164,8 @@ const corePages: PageEntry[] = [
     updated: "2026-10-18",
     summary: "Form to request a quotation or book a free consultation.",
     group: "contact",
+    // Redirects to /build-your-proposal, so it stays out of the sitemap.
+    index: false,
     priority: 0.6,
     changeFrequency: "yearly",
   },

@@ -22,7 +22,7 @@ const solutions = [
       "Domain, hosting & business email",
     ],
     service: "Website & application development",
-    href: "/web-technology",
+    href: "/services",
     tone: "blue",
   },
   {
@@ -37,7 +37,7 @@ const solutions = [
       "Meta & Google Ads campaigns",
     ],
     service: "Digital marketing & lead generation",
-    href: "/digital-growth",
+    href: "/services/social-media-marketing-branding",
     tone: "orange",
   },
   {
@@ -52,7 +52,7 @@ const solutions = [
       "AI assistants & software integrations",
     ],
     service: "CRM & business automation",
-    href: "/web-technology",
+    href: "/services",
     tone: "blue",
   },
   {
@@ -67,7 +67,7 @@ const solutions = [
       "Social & campaign creative",
     ],
     service: "Brand identity & design",
-    href: "/digital-growth",
+    href: "/services/social-media-marketing-branding",
     tone: "orange",
   },
 ];
@@ -128,7 +128,7 @@ export function SolutionsSection() {
               </ul>
               <div className="mt-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-line pt-5">
                 <Link
-                  href={`/inquiry?service=${encodeURIComponent(solution.service)}`}
+                  href={`/build-your-proposal?service=${encodeURIComponent(solution.service)}`}
                   className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-primary"
                 >
                   Let’s talk about it

@@ -94,7 +94,7 @@ export function PartnershipSection() {
         </ul>
         <div className="mt-9 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
           <Button asChild size="lg" className="border border-white/20">
-            <Link href="/inquiry">
+            <Link href="/build-your-proposal">
               Let’s Plan Your Project
               <ButtonArrow />
             </Link>
