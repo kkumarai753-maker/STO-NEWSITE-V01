@@ -59,6 +59,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { label: growthPartner.name, href: growthPartner.href, external: true },
       { label: "All Services", href: "/services" },
       { label: "Our Work", href: "/templates" },
+      { label: "Gallery", href: "/gallery" },
       { label: "Free Consultation", href: "/build-your-proposal" },
     ],
   },

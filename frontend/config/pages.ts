@@ -264,6 +264,18 @@ export const pages: PageEntry[] = [
     priority: 0.8,
     changeFrequency: "monthly",
   },
+  {
+    path: "/gallery",
+    title: "Gallery: Website, Software & Social Media Templates",
+    description:
+      "Website and software templates from live Sunrise Tech Origin projects, plus social media post designs for service, product and portfolio posts. Open or download.",
+    label: "Gallery",
+    updated: "2026-12-09",
+    summary: "Gallery of website, software and social media templates made by Sunrise Tech Origin.",
+    group: "main",
+    priority: 0.6,
+    changeFrequency: "monthly",
+  },
   ...templates.map(
     (t): PageEntry => ({
       path: `/templates/${t.slug}`,

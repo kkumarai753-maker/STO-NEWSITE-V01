@@ -25,6 +25,7 @@ const groups = [
     items: [
       ["Home", "/"],
       ["Our Work", "/templates"],
+      ["Gallery", "/gallery"],
       ["Our Services", "/services"],
       ["About Us", "/about"],
       ["How We Work", "/how-we-work"],
