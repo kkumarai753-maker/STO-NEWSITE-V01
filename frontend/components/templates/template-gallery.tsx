@@ -3,19 +3,73 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Monitor } from "lucide-react";
-import { liveDemos } from "@/data/templates";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bot, LayoutDashboard, Lock, Monitor } from "lucide-react";
+import { liveDemos, workGroups, type LiveDemo, type WorkGroup } from "@/data/templates";
+import { SunMark } from "@/components/brand/logo";
+
+const groupIcon = { Websites: Monitor, "AI products": Bot, "Business software": LayoutDashboard } as const;
+
+function host(url: string) {
+  return new URL(url).host;
+}
+
+/** One project, drawn as a small browser window around a real screenshot. */
+function WorkCard({ demo, label }: { demo: LiveDemo; label: string }) {
+  const Icon = groupIcon[demo.group];
+  const locked = Boolean(demo.login);
+  return (
+    <div data-tilt="" data-demo-card role="group" aria-roledescription="slide" aria-label={label} className="tilt-3d website-demo-card group relative flex flex-col overflow-hidden rounded-2xl border border-[#bdd4ff] bg-white">
+      <div className="flex items-center gap-2 border-b border-[#dbe7fb] bg-[#f3f7fe] px-3 py-2" aria-hidden>
+        <span className="flex gap-1"><span className="size-2 rounded-full bg-[#ff6b5f]" /><span className="size-2 rounded-full bg-[#ffbd2e]" /><span className="size-2 rounded-full bg-[#28c940]" /></span>
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate rounded-md bg-white px-2 py-0.5 text-[11px] text-text-subtle">
+          {locked ? <Lock className="size-3 shrink-0" /> : null}
+          <span className="truncate">{host(demo.url)}</span>
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f6ec] px-2 py-0.5 text-[10px] font-semibold text-[#17733d]"><span className="size-1.5 rounded-full bg-[#22a559]" />Live</span>
+      </div>
+      <a href={demo.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className="relative block aspect-[16/10] shrink-0 overflow-hidden bg-[#092442]">
+        {demo.image ? (
+          <Image src={demo.image} alt="" fill sizes="(min-width:1024px) 32vw,(min-width:640px) 46vw,84vw" className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none" />
+        ) : (
+          <span className="growth-partner-media absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
+            <SunMark className="h-10" />
+            <span className="text-base font-semibold text-white">{demo.name}</span>
+            <span className="flex flex-wrap justify-center gap-1.5">
+              {demo.highlights?.map((item) => <span key={item} className="rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] text-[#e4eeff]">{item}</span>)}
+            </span>
+          </span>
+        )}
+      </a>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+          <Icon className="size-3.5 shrink-0 text-primary" aria-hidden />{demo.category}
+          {demo.badge ? <span className="rounded-full border border-[#f2c99a] bg-[#fff6ea] px-2 py-0.5 text-[10px] font-semibold text-[#8a4300]">{demo.badge}</span> : null}
+        </p>
+        <h3 className="mt-2 text-lg font-semibold leading-snug tracking-tight text-text">{demo.name}</h3>
+        <p className="mt-2 flex-1 text-sm leading-relaxed text-text-muted">{demo.description}</p>
+        {demo.image && demo.highlights?.length ? (
+          <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Highlights">
+            {demo.highlights.map((item) => <li key={item} className="rounded-full bg-[#eaf3ff] px-2.5 py-1 text-[11px] text-[#1f4f8f]">{item}</li>)}
+          </ul>
+        ) : null}
+        <a href={demo.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${demo.name} (opens in a new tab)`} className="mt-4 inline-flex min-h-11 items-center justify-between gap-3 rounded-xl border border-primary/30 px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+          {locked ? "Open the app (sign-in)" : "View live"} <ArrowUpRight className="size-4" aria-hidden />
+        </a>
+      </div>
+    </div>
+  );
+}
 
 export function TemplateGallery({ standalone = false }: { standalone?: boolean }) {
-  const [filter, setFilter] = useState("All");
+  const [filter, setFilter] = useState<"All" | WorkGroup>("All");
   const [edges, setEdges] = useState({ start: true, end: false });
   const track = useRef<HTMLDivElement>(null);
-  const filters = ["All", ...new Set(liveDemos.map((demo) => demo.category))];
-  const visible = filter === "All" ? liveDemos : liveDemos.filter((demo) => demo.category === filter);
+  const visible = filter === "All" ? liveDemos : liveDemos.filter((demo) => demo.group === filter);
+  const count = (group: WorkGroup) => liveDemos.filter((demo) => demo.group === group).length;
 
   useEffect(() => {
     const element = track.current;
-    if (!element) return;
+    if (!element || standalone) return;
     element.scrollLeft = 0;
     const update = () => setEdges({
       start: element.scrollLeft <= 4,
@@ -29,7 +83,7 @@ export function TemplateGallery({ standalone = false }: { standalone?: boolean }
       element.removeEventListener("scroll", update);
       observer.disconnect();
     };
-  }, [filter]);
+  }, [filter, standalone]);
 
   function move(direction: number) {
     const element = track.current;
@@ -39,51 +93,75 @@ export function TemplateGallery({ standalone = false }: { standalone?: boolean }
     element.scrollBy({ left: step * direction, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
 
+  const Heading = standalone ? "h1" : "h2";
+
   return (
     <section id="templates" aria-labelledby="templates-title" className="home-tech-demos py-12 sm:py-16">
       <div className="container-page">
         <div className="flex items-end justify-between gap-5">
           <div>
-            <p className="preview-kicker">Explore it. Imagine yours.</p>
-            <h2 id="templates-title" className="mt-3 text-heading-2 text-text">
-              Trending Website Demos on <span className="text-[#bc5714]">Sunrise Tech Origin</span>
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-muted">Find inspiration for your industry, then open a working demo to explore.</p>
+            <p className="preview-kicker">Built by us. Live right now.</p>
+            <Heading id="templates-title" className="mt-3 text-heading-2 text-text">
+              Our work, <span className="text-[#bc5714]">live on the web</span>
+            </Heading>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-muted">
+              Websites, AI products and business software we have designed and built. Open any of them and try it.
+            </p>
           </div>
-          <div className="flex shrink-0 gap-2 pb-1">
-            <button type="button" aria-label="Previous website demos" aria-controls="website-demo-slider" disabled={edges.start} onClick={() => move(-1)} className="grid size-11 place-items-center rounded-full border border-line-strong bg-white text-text hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"><ArrowLeft className="size-4" aria-hidden /></button>
-            <button type="button" aria-label="Next website demos" aria-controls="website-demo-slider" disabled={edges.end} onClick={() => move(1)} className="grid size-11 place-items-center rounded-full border border-line-strong bg-white text-text hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"><ArrowRight className="size-4" aria-hidden /></button>
-          </div>
-        </div>
-        <div className="demo-category-filters mt-6" role="group" aria-label="Filter website templates">
-          {filters.map((category) => (
-            <button key={category} type="button" onClick={() => setFilter(category)} aria-pressed={filter === category} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-xs font-medium transition-colors ${filter === category ? "border-primary bg-primary text-white" : "border-line-strong bg-white text-text-muted hover:border-primary"}`}>{category}</button>
-          ))}
-        </div>
-        <div className="mt-4 flex items-center justify-between gap-3 text-xs text-text-subtle">
-          <p role="status" aria-live="polite">{visible.length} {visible.length === 1 ? "demo" : "demos"}{filter !== "All" ? ` in ${filter}` : " to explore"}</p>
-          <span className="hidden sm:inline">Swipe or use the arrows</span>
-        </div>
-        <div ref={track} id="website-demo-slider" role="region" aria-label="Live website demos — swipe or use the arrow buttons" tabIndex={0} data-reveal="3d" className="website-demo-slider mt-4" onKeyDown={(event) => {
-          if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); move(event.key === "ArrowRight" ? 1 : -1); }
-        }}>
-          {visible.map((demo, index) => (
-            <div data-tilt="" key={demo.id} data-demo-card data-category={demo.category} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${visible.length}: ${demo.name}`} className="tilt-3d website-demo-card group relative isolate overflow-hidden rounded-[1.35rem] bg-[#092442]">
-              {demo.image ? <Image src={demo.image} alt={demo.imageAlt} fill sizes="(min-width:1024px) 32vw,(min-width:640px) 46vw,84vw" className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none" /> : null}
-              <div className="demo-card-shade absolute inset-0" aria-hidden />
-              <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
-                <p className="flex items-center gap-2 text-xs text-white/90"><Monitor className="size-3.5 shrink-0" aria-hidden />{demo.category}</p>
-                <h3 className="mt-2 text-xl font-semibold leading-snug tracking-tight text-white sm:text-2xl">{demo.name}</h3>
-                <a href={demo.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${demo.name} live demo (opens in a new tab)`} className="mt-4 flex min-h-12 items-center justify-center gap-3 rounded-xl border border-white/80 bg-black/15 px-4 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-[#0b2445] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
-                  View Live Demo <ArrowUpRight className="size-4" aria-hidden />
-                </a>
-              </div>
+          {!standalone ? (
+            <div className="flex shrink-0 gap-2 pb-1">
+              <button type="button" aria-label="Previous projects" aria-controls="website-demo-slider" disabled={edges.start} onClick={() => move(-1)} className="grid size-11 place-items-center rounded-full border border-line-strong bg-white text-text hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"><ArrowLeft className="size-4" aria-hidden /></button>
+              <button type="button" aria-label="Next projects" aria-controls="website-demo-slider" disabled={edges.end} onClick={() => move(1)} className="grid size-11 place-items-center rounded-full border border-line-strong bg-white text-text hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"><ArrowRight className="size-4" aria-hidden /></button>
             </div>
+          ) : null}
+        </div>
+
+        <dl className="work-stats mt-6 grid grid-cols-3 gap-3">
+          {workGroups.map((group) => {
+            const Icon = groupIcon[group];
+            return (
+              <div key={group} className="rounded-2xl border border-[#cfe0fb] bg-white/80 p-3 sm:p-4">
+                <dt className="flex items-center gap-1.5 text-[11px] text-text-muted sm:text-xs"><Icon className="size-3.5 shrink-0 text-primary" aria-hidden />{group}</dt>
+                <dd className="mt-1 text-2xl font-semibold tracking-tight text-text sm:text-3xl">{count(group)}<span className="ml-1 text-xs font-medium text-[#17733d]">live</span></dd>
+              </div>
+            );
+          })}
+        </dl>
+
+        <div className="demo-category-filters mt-6" role="group" aria-label="Filter projects">
+          {(["All", ...workGroups] as const).map((group) => (
+            <button key={group} type="button" onClick={() => setFilter(group)} aria-pressed={filter === group} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-xs font-medium transition-colors ${filter === group ? "border-primary bg-primary text-white" : "border-line-strong bg-white text-text-muted hover:border-primary"}`}>
+              {group} <span className="opacity-70">({group === "All" ? liveDemos.length : count(group)})</span>
+            </button>
           ))}
         </div>
+        <p role="status" aria-live="polite" className="mt-4 text-xs text-text-subtle">
+          {visible.length} {visible.length === 1 ? "project" : "projects"}{filter !== "All" ? ` in ${filter}` : ""}
+          {!standalone ? <span className="hidden sm:inline"> · swipe or use the arrows</span> : null}
+        </p>
+
+        <div
+          ref={track}
+          id="website-demo-slider"
+          role="region"
+          aria-label={standalone ? "Live projects" : "Live projects — swipe or use the arrow buttons"}
+          tabIndex={standalone ? undefined : 0}
+          data-reveal={standalone ? undefined : "3d"}
+          className={standalone ? "work-grid mt-4" : "website-demo-slider mt-4"}
+          onKeyDown={standalone ? undefined : (event) => {
+            if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); move(event.key === "ArrowRight" ? 1 : -1); }
+          }}
+        >
+          {visible.map((demo, index) => (
+            <WorkCard key={demo.id} demo={demo} label={`${index + 1} of ${visible.length}: ${demo.name}`} />
+          ))}
+        </div>
+
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="max-w-2xl text-[11px] leading-relaxed text-text-subtle">Pictures represent the industry or project; they are not website screenshots. Demos open in a new tab.</p>
-          {!standalone ? <Link href="/templates" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary">All website demos <ArrowUpRight className="size-4" aria-hidden /></Link> : null}
+          <p className="max-w-2xl text-[11px] leading-relaxed text-text-subtle">
+            Screenshots of the live sites. Software screens show invented sample data, never client data. Everything opens in a new tab.
+          </p>
+          {!standalone ? <Link href="/templates" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary">See all our work <ArrowUpRight className="size-4" aria-hidden /></Link> : null}
         </div>
       </div>
     </section>

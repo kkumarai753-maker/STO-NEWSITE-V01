@@ -35,13 +35,16 @@ export function PageEffects() {
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (entry.isIntersecting) {
+            // A share of the element, or a share of the screen for elements
+            // taller than the screen (a 0.08 ratio alone never fires on those).
+            const shown = entry.intersectionRect.height;
+            if (entry.isIntersecting && (entry.intersectionRatio >= 0.08 || shown >= window.innerHeight * 0.2)) {
               entry.target.setAttribute("data-revealed", "");
               observer?.unobserve(entry.target);
             }
           }
         },
-        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+        { rootMargin: "0px 0px -8% 0px", threshold: [0, 0.02, 0.05, 0.08] },
       );
       const observe = (root: ParentNode) =>
         root

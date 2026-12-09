@@ -24,7 +24,7 @@ const groups = [
     label: "Explore Sunrise",
     items: [
       ["Home", "/"],
-      ["Website Templates", "/templates"],
+      ["Our Work", "/templates"],
       ["Our Services", "/services"],
       ["About Us", "/about"],
       ["How We Work", "/how-we-work"],

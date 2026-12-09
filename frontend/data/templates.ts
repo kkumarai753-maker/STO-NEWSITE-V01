@@ -37,116 +37,222 @@ export const templates = [
   },
 ] as const;
 
-/** Public demo destinations checked 2 November 2026. Card visuals are representative
- * artwork or project images; they are not screenshots or video recordings. */
+/** Live projects, checked 9 December 2026. Website cards show real screenshots of
+ * the live home page. Software cards show the app itself: the two CRM screenshots
+ * were taken on a local copy filled with invented sample data, never client data. */
+export type WorkGroup = "Websites" | "AI products" | "Business software";
 export type LiveDemo = {
   id: string;
   name: string;
+  group: WorkGroup;
   category: string;
   description: string;
   url: string;
   image: string | null;
   imageAlt: string;
+  /** Short label on the card, e.g. "Client website" or "Login required". */
+  badge?: string;
+  /** The live link opens a sign-in page. */
+  login?: boolean;
+  /** Up to three feature chips. */
+  highlights?: string[];
 };
+export const workGroups: WorkGroup[] = ["Websites", "AI products", "Business software"];
 export const liveDemos: LiveDemo[] = [
+  {
+    id: "second-beginning",
+    name: "Second Beginning",
+    group: "Websites",
+    category: "Community & NGO",
+    description: "A community website for women 50+ in Nagpur, with events, press, team and an admin panel the client updates herself.",
+    url: "https://second-beginning-vidhi-jha.vercel.app/",
+    image: "/templates/live/second-beginning.webp",
+    imageAlt: "Second Beginning home page: 'Your best chapter begins here' over a photo of members celebrating.",
+    badge: "Client website",
+    highlights: ["Admin panel", "Installable app", "Events"],
+  },
+  {
+    id: "growth-partners",
+    name: "Sunrise Origin Growth Partners",
+    group: "Websites",
+    category: "Franchise & Business",
+    description: "A franchise sales website with investor and brand journeys, live outlet counts and WhatsApp enquiries.",
+    url: "https://sunrise-origin-website.vercel.app/",
+    image: "/templates/live/growth-partners.webp",
+    imageAlt: "Sunrise Origin Growth Partners home page: 'Grow your franchise. Faster, wider, together.'",
+    badge: "Partner company",
+    highlights: ["Lead capture", "3D globe", "WhatsApp"],
+  },
+  {
+    id: "titan-fitness",
+    name: "Titan Fitness Club",
+    group: "Websites",
+    category: "Fitness",
+    description: "A premium gym website with memberships, class schedule, trainers and one-tap WhatsApp joining.",
+    url: "https://gym-premium-demo.vercel.app/",
+    image: "/templates/live/gym-premium.webp",
+    imageAlt: "Titan Fitness Club home page: 'Stronger you. Better life.' over a gym interior.",
+    badge: "Demo",
+    highlights: ["Memberships", "Schedule", "WhatsApp join"],
+  },
   {
     id: "aaranya-salon",
     name: "Aaranya Salon",
+    group: "Websites",
     category: "Salon & Beauty",
-    description:
-      "Explore a salon website presentation and find inspiration for your beauty brand.",
+    description: "A premium salon website with services, bridal looks, lookbook and appointment requests.",
     url: "https://aaranya-salon-preview-github.vercel.app/",
-    image: "/templates/supplied/salon.jpg",
-    imageAlt:
-      "Illustrative salon website design graphic; not a screenshot of the Aaranya website.",
+    image: "/templates/live/salon.webp",
+    imageAlt: "Aaranya salon home page: 'Tradition, reimagined.' beside a stylist at work.",
+    badge: "Demo",
+    highlights: ["Booking", "Lookbook", "Bridal"],
   },
   {
     id: "bnp-wellness",
     name: "BNP Wellness",
-    category: "Health & Wellness",
-    description:
-      "Explore a wellness-focused website demo and discuss a digital presence for your practice.",
+    group: "Websites",
+    category: "Health & Medical",
+    description: "A medical-technology website that organises devices by specialty and takes demo requests.",
     url: "https://bnp-wellness-new-demo.vercel.app/",
-    image: "/templates/supplied/wellness.jpg",
-    imageAlt:
-      "Illustrative healthcare technology graphic; not a screenshot of the BNP Wellness website.",
+    image: "/templates/live/wellness.webp",
+    imageAlt: "BNP Wellness home page: 'Technology that makes clinical care clearer.' beside a doctor.",
+    badge: "Demo",
+    highlights: ["Product catalogue", "Demo requests"],
   },
   {
     id: "sr-wonder-travels",
     name: "SR Wonder Travels",
+    group: "Websites",
     category: "Travel & Tourism",
-    description:
-      "Explore a travel business website demo for your next journey online.",
+    description: "A travel website with destination stories for Ladakh, Himachal, Rajasthan and Kerala.",
     url: "https://sr-wonder-travels.vercel.app/",
-    image: "/templates/supplied/travel.jpg",
-    imageAlt:
-      "Illustrative travel agency scene; not a screenshot of the SR Wonder Travels website.",
+    image: "/templates/live/travel.webp",
+    imageAlt: "SR Wonders home page: 'Chase the thrill. Discover the wonder.' over a Ladakh lake.",
+    badge: "Demo",
+    highlights: ["Destinations", "Trip enquiries"],
   },
   {
     id: "global-life-school",
     name: "Sunrise Global Life School",
+    group: "Websites",
     category: "Education",
-    description:
-      "Explore a school website demo as a starting point for your institution’s digital presence.",
+    description: "A training-institute website with courses, packages and enquiries.",
     url: "https://sunrise-global-life-school-demo.vercel.app/index.html",
-    image: "/templates/supplied/school.png",
-    imageAlt:
-      "Generated illustrative school campus scene, not a photograph of Sunrise Global Life School.",
-  },
-  {
-    id: "sunrise-gold-gym",
-    name: "Sunrise Gold Gym",
-    category: "Fitness",
-    description:
-      "Explore a fitness website demo and imagine a digital home for your training community.",
-    url: "https://sunrise-gold-gym-preview.vercel.app/",
-    image: "/templates/projects/sunrise-gym-interior.png",
-    imageAlt:
-      "AI-created illustrative gym interior, not a photograph of the actual Sunrise Gold Gym facility.",
+    image: "/templates/live/school.webp",
+    imageAlt: "Sunrise Global Life School home page: 'Learn with purpose. Grow with confidence.'",
+    badge: "Demo",
+    highlights: ["Courses", "Packages"],
   },
   {
     id: "sunrise-realtors",
     name: "Sunrise Realtors",
+    group: "Websites",
     category: "Real Estate",
-    description: "Property discovery, locality browsing and enquiries for a real estate business.",
+    description: "Property search by locality, type and budget, with listing photos and enquiries.",
     url: "https://suntech-realeastate.vercel.app/",
-    image: "/templates/projects/sunrise-realtors.jpg",
-    imageAlt: "Nagpur residential property photograph used as a representative real estate visual.",
+    image: "/templates/live/realestate.webp",
+    imageAlt: "Sunrise Realtors home page: 'Find your dream home' with a property search bar.",
+    badge: "Demo",
+    highlights: ["Property search", "Listings"],
   },
   {
     id: "shubh-fashion",
     name: "Shubh Fashion Studio",
+    group: "Websites",
     category: "Fashion & Retail",
     description: "A menswear storefront with product discovery, saved pieces and shopping-bag enquiries.",
     url: "https://shubh-fashion-studio.vercel.app/",
-    image: "/templates/projects/shubh-fashion.png",
-    imageAlt: "AI-created blue menswear campaign artwork from Shubh Fashion Studio; not a website screenshot.",
+    image: "/templates/live/fashion.webp",
+    imageAlt: "Shubh home page: 'Good clothes. Great days.' beside a man in a denim shirt.",
+    badge: "Demo",
+    highlights: ["Catalogue", "Wishlist", "Bag"],
   },
   {
     id: "mate-electricals",
     name: "Mate Electricals",
+    group: "Websites",
     category: "Electrical & Electronics",
-    description: "An electrical business website that brings products and customer enquiries together.",
+    description: "An electrical storefront with product search, categories and project enquiries.",
     url: "https://mate-electricals.vercel.app/",
-    image: "/templates/projects/mate-electricals.png",
-    imageAlt: "Representative electrical products artwork from Mate Electricals; not a website screenshot.",
+    image: "/templates/live/electricals.webp",
+    imageAlt: "Mate Electricals home page: 'Powering every space.' with a fan and lamp.",
+    badge: "Demo",
+    highlights: ["Product search", "Categories"],
   },
   {
     id: "rajendra-portfolio",
     name: "Rajendra MK Portfolio",
+    group: "Websites",
     category: "Personal Portfolio",
-    description: "A personal portfolio presenting professional experience and selected projects.",
+    description: "A personal portfolio presenting professional experience, journey and selected work.",
     url: "https://v0-rajendramk.vercel.app/",
-    image: "/templates/projects/rajendra-portfolio.jpg",
-    imageAlt: "Rajendra MK portrait from the public portfolio website.",
+    image: "/templates/live/portfolio.webp",
+    imageAlt: "Rajendra MK portfolio home page: 'Where imagination meets execution' beside his portrait.",
+    badge: "Demo",
+    highlights: ["Journey", "Resume"],
   },
   {
-    id: "echo-ai-voice",
-    name: "Echo AI Voice Assistant",
-    category: "AI Demos",
-    description: "Explore an AI voice-assistant interface and discuss conversational experiences for your business.",
-    url: "https://ai-app-studio-seven.vercel.app/",
-    image: "/templates/projects/ai-voice.jpg",
-    imageAlt: "Illustrative AI assistant artwork; not a screenshot of the Echo app.",
+    id: "english-teacher-ai",
+    name: "English Teacher AI",
+    group: "AI products",
+    category: "AI Tutor",
+    description: "An AI speaking coach with voice practice, Hindi and Marathi help and a personal 30-day plan. No login needed.",
+    url: "https://englishaiteacher.vercel.app/",
+    image: "/templates/live/english-ai.webp",
+    imageAlt: "English Teacher AI workspace: Jen the AI coach and 'A little more confident. Every day.'",
+    badge: "Try it free",
+    highlights: ["Voice chat", "Hindi & Marathi", "30-day plan"],
+  },
+  {
+    id: "virtual-office",
+    name: "Sunrise Virtual Office",
+    group: "AI products",
+    category: "AI Employee",
+    description: "An animated office where VISION, an AI employee, takes tasks by text or voice, updates the CRM, drafts emails and reports back.",
+    url: "https://virtual-office-employee.vercel.app/",
+    login: true,
+    image: "/templates/live/virtual-office.webp",
+    imageAlt: "Sunrise Virtual Office: VISION working at his desk, with the AI crew and an activity feed.",
+    badge: "Login required",
+    highlights: ["AI agents", "Voice tasks", "CRM actions"],
+  },
+  {
+    id: "smith-agent",
+    name: "Smith Lead Research Agent",
+    group: "AI products",
+    category: "AI Sales Agent",
+    description: "An AI agent that researches local businesses every day, checks their public contact details and scores how well they fit our services.",
+    url: "https://smith-sunrise-agent.vercel.app/",
+    login: true,
+    image: null,
+    imageAlt: "",
+    badge: "Login required",
+    highlights: ["Daily research", "Lead scoring", "Google Sheets"],
+  },
+  {
+    id: "sto-crm",
+    name: "Sunrise Team CRM",
+    group: "Business software",
+    category: "CRM & Operations",
+    description: "Our own CRM: leads from Google Sheets, pipeline, follow-ups, tech projects, tasks, HR onboarding and role-based access.",
+    url: "https://crm.sunrisetechorigin.com/",
+    login: true,
+    image: "/templates/live/sto-crm.webp",
+    imageAlt: "Sunrise Team CRM dashboard with call, lead and task counts and an activity chart, filled with sample data.",
+    badge: "Login required",
+    highlights: ["Sales + Tech + HR", "Role access", "Sheets sync"],
+  },
+  {
+    id: "amruutcha-crm",
+    name: "AmruutCha Sales CRM",
+    group: "Business software",
+    category: "Sales CRM",
+    description: "A sales CRM built for a tea franchise brand: clients from their master Google Sheet, follow-ups, calls, visits and team performance.",
+    url: "https://amruutcha-salescrm.vercel.app/",
+    login: true,
+    image: "/templates/live/amruutcha-crm.webp",
+    imageAlt: "AmruutCha Sales CRM dashboard with lead, follow-up and meeting counts, filled with sample data.",
+    badge: "Client software",
+    highlights: ["Sheet sync", "Follow-ups", "Team reports"],
   },
 ];

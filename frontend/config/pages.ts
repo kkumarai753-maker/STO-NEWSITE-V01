@@ -252,12 +252,12 @@ export const pages: PageEntry[] = [
   ...corePages,
   {
     path: "/templates",
-    title: "Website Templates & Demos",
+    title: "Our Work: Live Websites, AI Products & CRMs",
     description:
-      "Explore Sunrise website demos for salons, wellness businesses, travel agencies, schools and gyms. Find inspiration and discuss a website for your business.",
-    label: "Website Templates",
-    updated: "2026-11-02",
-    summary: "Industry website demo gallery.",
+      "See live websites, AI products and business software built by Sunrise Tech Origin: gyms, salons, schools, real estate, retail, an AI English tutor, an AI virtual employee and sales CRMs.",
+    label: "Our Work",
+    updated: "2026-12-09",
+    summary: "Live portfolio: websites, AI products and business software.",
     group: "main",
     priority: 0.8,
     changeFrequency: "monthly",

@@ -1237,7 +1237,10 @@ html[data-bg="living"] .bg-fx {
   padding: 0.25rem 0.125rem 0.75rem;
 }
 .website-demo-slider:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 4px; }
-.website-demo-card { aspect-ratio: 3 / 5; scroll-snap-align: start; }
+.website-demo-card { scroll-snap-align: start; }
+.work-grid { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .work-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .demo-card-shade { background: linear-gradient(to bottom, rgba(3,12,23,0) 25%, rgba(3,12,23,0.12) 45%, rgba(3,12,23,0.83) 78%, rgba(3,12,23,0.96) 100%); }
 @media (min-width: 640px) { .website-demo-slider { grid-auto-columns: 46%; gap: 1.25rem; } }
 @media (min-width: 1024px) { .website-demo-slider { grid-auto-columns: 31%; } }

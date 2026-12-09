@@ -20,8 +20,8 @@ export const mainNav: NavItem[] = [
     match: ["/web-technology", "/digital-growth"],
   },
   { label: "About", href: "/about", match: ["/why-us"] },
+  { label: "Our Work", href: "/templates", match: ["/templates"] },
   { label: "How We Work", href: "/how-we-work" },
-  { label: "FAQs", href: "/faq" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -58,7 +58,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { label: "Build Your Proposal", href: "/build-your-proposal" },
       { label: growthPartner.name, href: growthPartner.href, external: true },
       { label: "All Services", href: "/services" },
-      { label: "Website Templates", href: "/templates" },
+      { label: "Our Work", href: "/templates" },
       { label: "Free Consultation", href: "/inquiry" },
     ],
   },
