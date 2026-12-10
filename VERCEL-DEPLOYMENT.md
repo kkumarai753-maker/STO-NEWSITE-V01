@@ -1,5 +1,7 @@
 # Deploy Sunrise Tech Origin to Vercel
 
+> Moving to a new Vercel account with the backend, database and admin panel? Follow **[NEW-VERCEL-SETUP.md](NEW-VERCEL-SETUP.md)**, the complete step-by-step guide.
+
 The deployable website is in `frontend`. The cloud development environment itself is not deployed to Vercel.
 
 ## GitHub import
