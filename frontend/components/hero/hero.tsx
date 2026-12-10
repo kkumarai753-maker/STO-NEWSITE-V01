@@ -1,14 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Mail, Phone } from "lucide-react";
+import { HeroSlides } from "./hero-slides";
 import { emailHref, phoneHref, siteConfig, whatsappHref } from "@/config/site";
 
 /**
- * Home hero (Server Component): the team photo full width behind a navy
- * fade, one statement, and the ways to reach us (phone, WhatsApp, email,
- * hours) right in the hero. The photo drifts in very slowly and the hours
- * card tilts toward the pointer (both off for reduced motion). The h1 is
- * static text and the photo is preloaded, so both paint immediately (LCP).
+ * Home hero (Server Component): five team photos cross-fading behind a
+ * navy fade, one statement, and the ways to reach us (phone, WhatsApp, email,
+ * hours) right in the hero. The hours card tilts toward the pointer
+ * (off for reduced motion). The h1 is
+ * static text and the first photo is preloaded, so both paint immediately (LCP).
  */
 export function Hero() {
   const whatsapp = whatsappHref(
@@ -23,20 +23,7 @@ export function Hero() {
       aria-labelledby="hero-title"
       className="home-hero relative isolate overflow-hidden bg-[#0b1533] text-white"
     >
-      <div
-        className="absolute inset-x-0 top-0 -z-10 h-[23rem] overflow-hidden sm:h-[32rem] lg:inset-0 lg:h-auto"
-        aria-hidden
-      >
-        <Image
-          src="/banners/ai-collaboration-1.webp"
-          alt=""
-          fill
-          preload
-          sizes="100vw"
-          className="home-hero-photo object-cover object-[64%_22%] lg:object-[70%_center]"
-        />
-        <div className="home-hero-shade absolute inset-0" />
-      </div>
+      <HeroSlides />
 
       <div className="container-page relative flex flex-col pt-[calc(var(--nav-height)+10rem)] pb-28 sm:pt-[calc(var(--nav-height)+18rem)] lg:min-h-[min(56rem,100svh)] lg:pt-[calc(var(--nav-height)+clamp(2.5rem,1.5rem+4vw,6rem))] lg:pb-[clamp(2.5rem,2rem+2vw,4rem)]">
         <div className="max-w-[40rem]">

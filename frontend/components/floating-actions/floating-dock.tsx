@@ -143,8 +143,8 @@ export function FloatingDock() {
 
           {/* Primary actions: the AI assistant and WhatsApp, side by side */}
           <div className="flex items-center gap-2.5">
-            <button ref={chatButtonRef} type="button" onClick={() => chatOpen ? closeChat() : openChat()} aria-expanded={chatOpen} aria-haspopup="dialog" aria-label={chatOpen ? "Close Sun" : "Ask Sun"} className="flex items-center gap-2 rounded-full border border-primary/30 bg-white py-1 pr-4 pl-1 text-sm font-semibold text-[#123967] shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-              <AssistantMascot className="size-16" />
+            <button ref={chatButtonRef} type="button" onClick={() => chatOpen ? closeChat() : openChat()} aria-expanded={chatOpen} aria-haspopup="dialog" aria-label={chatOpen ? "Close Sun" : "Ask Sun"} className="flex items-center gap-1.5 rounded-full border border-primary/30 bg-white py-0.5 pr-3 pl-0.5 text-[13px] font-semibold sm:gap-2 sm:pr-3.5 text-[#123967] shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+              <AssistantMascot className="size-10 sm:size-12" />
               <span>{chatOpen ? "Close" : "Ask Sun"}</span>
             </button>
             {whatsapp ? (
@@ -152,9 +152,9 @@ export function FloatingDock() {
                 href={whatsapp}
                 label="Chat with us on WhatsApp"
                 external
-                className="size-14 border-2 border-white bg-[#00a900] text-white shadow-[0_6px_20px_rgba(8,160,0,0.28)] hover:brightness-105 sm:size-15"
+                className="size-11 border-2 border-white bg-[#00a900] text-white shadow-[0_6px_20px_rgba(8,160,0,0.28)] hover:brightness-105 sm:size-12"
               >
-                <BrandIcon slug="whatsapp" className="size-8" />
+                <BrandIcon slug="whatsapp" className="size-6 sm:size-7" />
               </DockLink>
             ) : isDev ? (
               <DockLink
