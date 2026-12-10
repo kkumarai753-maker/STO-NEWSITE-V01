@@ -91,7 +91,7 @@ on the project's overview page). It should show `{"status":"ok"}`.
    | `SITE_ENV` | `production` |
    | `NEXT_PUBLIC_WHATSAPP_NUMBER` | `918766803990` |
    | `NEXT_PUBLIC_PHONE_NUMBER` | `+918766803990` |
-   | `NEXT_PUBLIC_CONTACT_EMAIL` | `support@sunrisetechorigin.in` |
+   | `NEXT_PUBLIC_CONTACT_EMAIL` | `info@sunrisetechorigin.com` |
 
    Optional, add later if you want them:
    - `ANTHROPIC_API_KEY`: turns on the "Ask Sun" AI chat answers.

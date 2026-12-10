@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     careers_templates_approved: bool = False
     careers_sender: str = ""
     # Where application emails go (the hiring inbox).
-    careers_recipient: str = "support@sunrisetechorigin.in"
+    careers_recipient: str = "info@sunrisetechorigin.com"
     careers_resend_api_key: str = ""
 
     @field_validator("database_url")
