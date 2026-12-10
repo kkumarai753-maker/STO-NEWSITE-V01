@@ -1380,7 +1380,7 @@ html[data-bg="living"] .bg-fx {
 
 /* Home hero: team photo under a navy fade, drifting in very slowly. */
 .home-hero-shade { background: linear-gradient(90deg, #0b1533 0%, rgba(11,21,51,.92) 34%, rgba(11,21,51,.35) 62%, rgba(11,21,51,.05) 100%); }
-@media (max-width: 1023px) { .home-hero-shade { background: linear-gradient(180deg, rgba(11,21,51,.55) 0%, rgba(11,21,51,.88) 45%, #0b1533 100%); } }
+@media (max-width: 1023px) { .home-hero-shade { background: linear-gradient(180deg, rgba(11,21,51,.6) 0%, rgba(11,21,51,.1) 24%, rgba(11,21,51,.15) 48%, rgba(11,21,51,.8) 74%, #0b1533 100%); } }
 .home-hero-photo { animation: home-hero-drift 24s ease-out both; }
 @keyframes home-hero-drift { from { transform: scale(1.1); } to { transform: scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .home-hero-photo { animation: none; transform: scale(1.03); } }
