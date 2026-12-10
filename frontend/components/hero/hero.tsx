@@ -1,11 +1,10 @@
-import Link from "next/link";
-import { ArrowRight, Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { HeroSlides } from "./hero-slides";
 import { emailHref, phoneHref, siteConfig, whatsappHref } from "@/config/site";
 
 /**
- * Home hero (Server Component): five team photos cross-fading behind a
- * navy fade, one statement, and the ways to reach us (phone, WhatsApp, email,
+ * Home hero (Server Component): five team photos, each with its own
+ * message, cross-fading behind a navy fade, and the ways to reach us (phone, WhatsApp, email,
  * hours) right in the hero. The hours card tilts toward the pointer
  * (off for reduced motion). The h1 is
  * static text and the first photo is preloaded, so both paint immediately (LCP).
@@ -20,42 +19,11 @@ export function Hero() {
 
   return (
     <section
-      aria-labelledby="hero-title"
+      aria-label="Introduction"
       className="home-hero relative isolate overflow-hidden bg-[#0b1533] text-white"
     >
-      <HeroSlides />
-
-      <div className="container-page relative flex flex-col pt-[calc(var(--nav-height)+10rem)] pb-28 sm:pt-[calc(var(--nav-height)+18rem)] lg:min-h-[min(56rem,100svh)] lg:pt-[calc(var(--nav-height)+clamp(2.5rem,1.5rem+4vw,6rem))] lg:pb-[clamp(2.5rem,2rem+2vw,4rem)]">
-        <div className="max-w-[40rem]">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#ffb15c] sm:text-[13px]">
-            People first, then technology
-          </p>
-          <h1
-            id="hero-title"
-            className="mt-4 text-[clamp(2.05rem,1.1rem+4.2vw,4.15rem)] lg:mt-5 font-semibold leading-[1.04] tracking-[-0.045em] [text-wrap:balance]"
-          >
-            A Nagpur team that builds and looks after your technology.
-          </h1>
-          <p className="mt-5 max-w-[34rem] text-[15px] lg:mt-6 lg:text-base leading-relaxed text-[#c9d3ea] sm:text-lg">
-            Websites, software and AI tools, with real people you can call
-            before, during and after launch.
-          </p>
-          <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap lg:mt-9">
-            <Link
-              href="/build-your-proposal"
-              className="inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-[#f08a24] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#d9761a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            >
-              Book a free consultation{" "}
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-            <Link
-              href="/templates"
-              className="inline-flex min-h-13 items-center justify-center rounded-full border border-white/35 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            >
-              See our work
-            </Link>
-          </div>
-        </div>
+      <div className="container-page flex flex-col pt-[calc(var(--nav-height)+10rem)] pb-28 sm:pt-[calc(var(--nav-height)+18rem)] lg:min-h-[min(56rem,100svh)] lg:pt-[calc(var(--nav-height)+clamp(2.5rem,1.5rem+4vw,6rem))] lg:pb-[clamp(2.5rem,2rem+2vw,4rem)]">
+        <HeroSlides />
 
         <div className="mt-auto flex flex-col gap-4 pt-10 lg:gap-8 lg:pt-14 lg:flex-row lg:items-end lg:justify-between">
           <dl className="grid gap-3 sm:grid-cols-2 text-sm text-[#c9d3ea] lg:flex lg:flex-wrap lg:gap-x-11 lg:gap-y-5">
