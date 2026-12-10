@@ -20,5 +20,6 @@ export async function submitProposal(
         "Select at least one valid service and keep your brief under 1,500 characters.",
     };
   }
+  data.set("formSource", "proposal");
   return submitContact(previous, data);
 }

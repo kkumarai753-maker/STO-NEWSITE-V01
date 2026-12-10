@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { siteConfig } from "@/config/site";
+import { FORM_SOURCE_FIELD, readFormSource } from "@/lib/form-sources";
 import { isBackendConfigured, saveContactSubmission } from "@/lib/server/backend";
 import { deliverContactSubmission } from "@/lib/server/contact-delivery";
 import { clientKeyFromHeaders, createRateLimiter } from "@/lib/server/rate-limit";
@@ -25,9 +26,12 @@ const limiter = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 });
 const MIN_FILL_TIME_MS = 2500;
 const MAX_LINKS = 4;
 
-const received = (name: string): ContactFormState => ({
+const received = (name: string, source?: string): ContactFormState => ({
   status: "success",
-  message: `Thanks, ${name.split(" ")[0]}! We've received your project details and will get back to you shortly.`,
+  message:
+    source === "feedback"
+      ? `Thanks, ${name.split(" ")[0]}! We've received your feedback. Our leadership team reads every message.`
+      : `Thanks, ${name.split(" ")[0]}! We've received your project details and will get back to you shortly.`,
 });
 
 export async function submitContact(
@@ -52,6 +56,7 @@ export async function submitContact(
   }
 
   // 3. Abuse: rate limit per client.
+  const source = readFormSource(formData.get(FORM_SOURCE_FIELD));
   const rate = limiter(clientKeyFromHeaders(requestHeaders));
   if (!rate.allowed) {
     return {
@@ -87,6 +92,7 @@ export async function submitContact(
       ipAddress: clientKey === "anonymous" ? undefined : clientKey,
       userAgent: requestHeaders.get("user-agent") ?? undefined,
       suspectedSpam,
+      source,
     });
     if (!saved.ok) {
       return {
@@ -102,12 +108,12 @@ export async function submitContact(
         console.error("[contact] Saved submission", saved.id, "but the notification failed.");
       }
     }
-    return received(parsed.data.name);
+    return received(parsed.data.name, source);
   }
 
   // 6. No backend: deliver by email/webhook only. Suspected spam has nowhere to be
   //    kept for review, so it is not sent on.
-  if (suspectedSpam) return received(parsed.data.name);
+  if (suspectedSpam) return received(parsed.data.name, source);
   const delivery = await deliverContactSubmission(parsed.data);
   if (!delivery.ok) {
     return {
@@ -116,5 +122,5 @@ export async function submitContact(
     };
   }
 
-  return received(parsed.data.name);
+  return received(parsed.data.name, source);
 }

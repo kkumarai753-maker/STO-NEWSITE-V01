@@ -1,3 +1,4 @@
+import { formSourceLabels } from "@/lib/form-sources";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -95,11 +96,16 @@ export default async function AdminDashboardPage() {
             />
           </Card>
           <Card>
-            <CardHeader title="By source" />
+            <CardHeader title="By form" />
             {stats.by_source.length ? (
               <BreakdownList
                 total={t.total}
-                rows={stats.by_source.map((s) => ({ key: s.source, label: s.source, count: s.count }))}
+                rows={stats.by_source.map((s) => ({
+                  key: s.source,
+                  label: formSourceLabels[s.source] ?? s.source,
+                  count: s.count,
+                  href: `/admin/records?form=${encodeURIComponent(s.source)}`,
+                }))}
               />
             ) : (
               <p className="px-6 pt-2 pb-6 text-sm text-text-muted">No data yet.</p>

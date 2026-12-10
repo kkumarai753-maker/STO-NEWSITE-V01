@@ -25,13 +25,12 @@ The backend exposes its configuration readiness to authenticated administrators.
 | Setting | Required action |
 | --- | --- |
 | `CAREERS_ENABLED=true` | Explicitly activate website collection after readiness review. |
-| `CAREERS_STORAGE_DIR` | Absolute, writable directory on a **private persistent volume**, outside the public web root. Docker Compose mounts `careers-private` at `/var/lib/sunrise/careers`. Back up this volume and the database together; restrict backup access and apply the same retention/deletion policy. Do not use an ephemeral Render/Vercel filesystem. |
 | `CAREERS_RETENTION_DAYS` | Owner-reviewed positive retention duration. No duration is chosen by default. |
 | `CAREERS_PRIVACY_APPROVED=true` | Review `/careers/privacy`, intended candidate use, access policy and contact details. |
 | `CAREERS_RETENTION_SCHEDULE_CONFIRMED=true` | Install and verify the scheduled purge described below. |
 | Active authenticated administrator | Create an authorised hiring admin using the existing admin CLI. Only trusted hiring staff should have admin access. |
 
-Schedule `python -m app.cli purge-careers` at least daily on the backend host, with the same database and storage environment. For Docker: `docker compose exec -T backend python -m app.cli purge-careers`. The command removes expired records and their files; the admin workspace also provides expiry cleanup and individual deletion. Arrange backup expiration and restoration procedures so deleted profiles are not silently restored.
+CVs are stored privately in the database (`career_resumes` table), so backups of the database cover them and no disk folder is needed; this works on Vercel. On Vercel the daily clean-up runs automatically through `backend/vercel.json` (Vercel Cron) once `CRON_SECRET` is set on the backend project. Elsewhere, schedule `python -m app.cli purge-careers` at least daily on the backend host, with the same database and storage environment. For Docker: `docker compose exec -T backend python -m app.cli purge-careers`. The command removes expired records and their files; the admin workspace also provides expiry cleanup and individual deletion. Arrange backup expiration and restoration procedures so deleted profiles are not silently restored.
 
 A path being writable cannot prove that the hosting provider made it durable; the deployment owner must verify the volume and backups. Without reviewed configuration, the public page provides direct hiring contacts and clearly says online collection is inactive. It does not collect details or CVs.
 

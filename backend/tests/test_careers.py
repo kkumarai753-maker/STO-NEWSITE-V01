@@ -6,10 +6,10 @@ import zipfile
 from datetime import datetime, timedelta, timezone
 import pytest
 from pypdf import PdfWriter
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import sessionmaker
 from app.core.config import settings
-from app.models.careers import CareerApplication, CareerRole
+from app.models.careers import CareerApplication, CareerResume, CareerRole
 from app.services import careers as service
 from app.api.v1.endpoints.careers import _attempts
 
@@ -18,7 +18,6 @@ from app.api.v1.endpoints.careers import _attempts
 def careers(admin_client, engine, tmp_path, monkeypatch):
     for key, value in {
         "careers_enabled": True,
-        "careers_storage_dir": str(tmp_path),
         "careers_retention_days": 30,
         "careers_privacy_approved": True,
         "careers_retention_schedule_confirmed": True,
@@ -148,7 +147,9 @@ def test_saved_resume_private_and_duplicate_retry(careers, engine):
     )
     assert careers.post(base + "/delete").status_code == 200
     assert careers.get(base).status_code == 404
-    assert list(__import__("pathlib").Path(settings.careers_storage_dir).iterdir()) == []
+    # The CV is removed with the application.
+    with sessionmaker(bind=engine)() as db:
+        assert db.scalar(select(func.count()).select_from(CareerResume)) == 0
 
 
 @pytest.mark.parametrize(
@@ -269,7 +270,7 @@ def test_email_acceptance_is_not_delivery_and_is_idempotent(careers, engine, mon
     assert apply(careers, token=token, route="email").json()["id"] == result.json()["id"]
     assert len(calls) == 1 and calls[0]["reply_to"] == "candidate@example.com"
     assert (
-        calls[0]["to"] == ["info@sunrisetechorigin.com"]
+        calls[0]["to"] == [settings.careers_recipient]
         and calls[0]["attachments"][0]["filename"] == "resume.pdf"
     )
 
@@ -294,3 +295,27 @@ def test_email_failure_retains_application_for_retry(careers, engine, monkeypatc
     retry = apply(careers, token=token, route="whatsapp")
     assert retry.json()["id"] == result.json()["id"]
     assert careers.get("/api/v1/admin/careers/applications").json()["total"] == 1
+
+
+def test_admin_can_create_a_role(careers):
+    existing = careers.get("/api/v1/admin/careers").json()["roles"][0]
+    payload = {k: existing[k] for k in ("title", "category", "function", "headline", "summary", "responsibilities", "skills", "work_samples")}
+    payload.update(status="Draft", slug="new-test-role", display_order=50, image="")
+    res = careers.post("/api/v1/admin/careers/roles", json=payload)
+    assert res.status_code == 201, res.text
+    role = res.json()
+    assert role["id"].startswith("R-") and role["slug"] == "new-test-role" and role["status"] == "Draft"
+    assert careers.post("/api/v1/admin/careers/roles", json=payload).status_code == 409
+    assert "new-test-role" not in [r["slug"] for r in careers.get("/api/v1/careers").json()["roles"]]
+    payload["status"] = "Open"
+    assert careers.post(f"/api/v1/admin/careers/roles/{role['id']}", json=payload).status_code == 200
+    assert "new-test-role" in [r["slug"] for r in careers.get("/api/v1/careers").json()["roles"]]
+
+
+def test_cron_purge_needs_the_secret(client, monkeypatch):
+    url = "/api/v1/cron/purge-careers"
+    monkeypatch.setattr(settings, "cron_secret", "")
+    assert client.get(url, headers={"Authorization": "Bearer "}).status_code == 401
+    monkeypatch.setattr(settings, "cron_secret", "s3cret-value")
+    assert client.get(url, headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert client.get(url, headers={"Authorization": "Bearer s3cret-value"}).json() == {"deleted": 0}

@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from app.api.v1.router import api_router
+from app.core.bootstrap import prepare
 from app.core.config import settings
 
 
@@ -34,4 +35,5 @@ def create_app() -> FastAPI:
     return app
 
 
+prepare()
 app = create_app()

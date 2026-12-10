@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { RecordActions } from "@/components/admin/record-actions";
 import { RecordsFilters } from "@/components/admin/records-filters";
+import { FORM_SOURCES, formSourceLabels } from "@/lib/form-sources";
 import { RefreshButton } from "@/components/admin/refresh-button";
-import { AdminPageHeader, Card, EmptyState, StatusBadge } from "@/components/admin/ui";
+import { AdminPageHeader, Card, EmptyState } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import {
   RECORDS_DEFAULT_PER,
@@ -27,9 +29,9 @@ import {
 import { requireAdmin } from "@/lib/server/admin-session";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Records" };
+export const metadata: Metadata = { title: "Enquiries & feedback" };
 
-type Filters = { q: string; status?: ContactStatus; period?: Period; per: number; page: number };
+type Filters = { q: string; form?: string; status?: ContactStatus; period?: Period; per: number; page: number };
 
 function readFilters(params: Record<string, string | string[] | undefined>): Filters {
   const one = (key: string) => (typeof params[key] === "string" ? (params[key] as string) : "");
@@ -37,6 +39,7 @@ function readFilters(params: Record<string, string | string[] | undefined>): Fil
   const page = Number(one("page"));
   return {
     q: one("q").trim().slice(0, 200),
+    form: [...FORM_SOURCES, "website"].includes(one("form")) ? one("form") : undefined,
     status: CONTACT_STATUSES.includes(one("status") as ContactStatus) ? (one("status") as ContactStatus) : undefined,
     period: PERIODS.includes(one("period") as Period) ? (one("period") as Period) : undefined,
     per: RECORDS_PAGE_SIZES.includes(per as (typeof RECORDS_PAGE_SIZES)[number]) ? per : RECORDS_DEFAULT_PER,
@@ -55,6 +58,7 @@ export default async function AdminRecordsPage({ searchParams }: PageProps<"/adm
 
   const query = new URLSearchParams({ limit: String(filters.per), offset: String((filters.page - 1) * filters.per) });
   if (filters.q) query.set("q", filters.q);
+  if (filters.form) query.set("source", filters.form);
   if (filters.status) query.set("status", filters.status);
   if (filters.period) query.set("period", filters.period);
 
@@ -69,7 +73,7 @@ export default async function AdminRecordsPage({ searchParams }: PageProps<"/adm
   // Out-of-range page (e.g. after filtering): go to the last page that exists.
   if (filters.page > pages && total > 0) redirect(hrefFor(filters, { page: pages }));
 
-  const filtered = Boolean(filters.q || filters.status || filters.period);
+  const filtered = Boolean(filters.q || filters.form || filters.status || filters.period);
   const from = total ? (filters.page - 1) * filters.per + 1 : 0;
   const to = Math.min(filters.page * filters.per, total);
   const tz = admin.timezone;
@@ -78,16 +82,18 @@ export default async function AdminRecordsPage({ searchParams }: PageProps<"/adm
     <div className="flex flex-col gap-8">
       <AdminPageHeader
         eyebrow="Records"
-        title="Contact submissions"
-        description="Everyone who has sent the contact form on the website, newest first."
+        title={filters.form === "feedback" ? "Client feedback" : "Enquiries & feedback"}
+        description="Everything sent through the website's forms, newest first. Change a status as you follow up."
         actions={<RefreshButton />}
       />
+
+      <FormTabs filters={filters} />
 
       <Card className="overflow-hidden">
         {/* Search as you type + instant dropdowns. Filters live in the URL, so
             views can be bookmarked and shared; this page renders the results. */}
         <RecordsFilters
-          current={{ q: filters.q, status: filters.status, period: filters.period, per: filters.per }}
+          current={{ q: filters.q, form: filters.form, status: filters.status, period: filters.period, per: filters.per }}
           statusOptions={CONTACT_STATUSES.map((s) => ({ value: s, label: statusLabels[s] }))}
           periodOptions={PERIODS.map((p) => ({ value: p, label: periodLabels[p] }))}
           pageSizes={RECORDS_PAGE_SIZES}
@@ -137,6 +143,31 @@ export default async function AdminRecordsPage({ searchParams }: PageProps<"/adm
         {pages > 1 ? <Pagination filters={filters} pages={pages} /> : null}
       </Card>
     </div>
+  );
+}
+
+/** One tab per website form, so enquiries, proposals, callbacks and feedback can be read apart. */
+function FormTabs({ filters }: { filters: Filters }) {
+  const tabs: { value?: string; label: string }[] = [{ label: "All forms" }, ...FORM_SOURCES.map((f) => ({ value: f, label: formSourceLabels[f] }))];
+  return (
+    <nav aria-label="Filter by form" className="-mb-2 flex gap-1.5 overflow-x-auto pb-2">
+      {tabs.map((tab) => {
+        const on = filters.form === tab.value;
+        return (
+          <Link
+            key={tab.label}
+            href={hrefFor(filters, { form: tab.value, page: 1 })}
+            aria-current={on ? "page" : undefined}
+            className={cn(
+              "shrink-0 rounded-full border px-3.5 py-1.5 text-sm whitespace-nowrap transition-colors",
+              on ? "border-ink bg-ink text-white" : "border-line-strong text-text-muted hover:border-text/30 hover:text-text",
+            )}
+          >
+            {tab.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -194,7 +225,7 @@ function RecordsTable({ items, tz }: { items: Contact[]; tz: string }) {
               <td className="px-5 py-4 text-sm text-subtle tabular-nums">{c.id}</td>
               <td className="px-3 py-4">
                 <p className="text-sm font-medium text-text">{c.name}</p>
-                <p className="mt-0.5 text-xs text-subtle">via {c.source}</p>
+                <p className="mt-0.5 text-xs text-subtle">{formSourceLabels[c.source] ?? c.source}</p>
               </td>
               <td className="max-w-56 px-3 py-4">
                 <Contactable c={c} />
@@ -203,7 +234,7 @@ function RecordsTable({ items, tz }: { items: Contact[]; tz: string }) {
                 <Message text={c.message} />
               </td>
               <td className="px-3 py-4">
-                <StatusBadge status={c.status} />
+                <RecordActions id={c.id} status={c.status} name={c.name} />
               </td>
               <td className="px-5 py-4 text-sm whitespace-nowrap text-text-muted">
                 <time dateTime={c.created_at}>{formatDateTime(c.created_at, tz)}</time>
@@ -225,13 +256,13 @@ function RecordsCards({ items, tz }: { items: Contact[]; tz: string }) {
             <div className="min-w-0">
               <p className="text-sm font-medium text-text">{c.name}</p>
               <p className="mt-0.5 text-xs text-subtle">
-                #{c.id} · via {c.source} · <time dateTime={c.created_at}>{formatDateTime(c.created_at, tz)}</time>
+                #{c.id} · {formSourceLabels[c.source] ?? c.source} · <time dateTime={c.created_at}>{formatDateTime(c.created_at, tz)}</time>
               </p>
             </div>
-            <StatusBadge status={c.status} />
           </div>
           <Contactable c={c} />
           <Message text={c.message} />
+          <RecordActions id={c.id} status={c.status} name={c.name} />
         </li>
       ))}
     </ul>

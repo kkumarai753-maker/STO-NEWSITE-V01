@@ -48,9 +48,18 @@ export function RoleEditor({ role }: { role: CareerRole }) {
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="id" value={role.id} />
-      <input type="hidden" name="payload" value={JSON.stringify(values)} />
+      <input
+        type="hidden"
+        name="payload"
+        value={JSON.stringify({
+          ...values,
+          // Blank lines in the textareas are not list items.
+          responsibilities: values.responsibilities.map((l) => l.trim()).filter(Boolean),
+          skills: values.skills.map((l) => l.trim()).filter(Boolean),
+        })}
+      />
       <p className="rounded-xl border border-line bg-primary-light p-4">
-        {role.id} · Work from Office · Nagpur, Maharashtra, India. Publishing a
+        {role.id === "new" ? "New role" : role.id} · Work from Office · Nagpur, Maharashtra, India. Publishing a
         role as Open makes its card, detail page and application option public.
       </p>
       <label className="block">
@@ -113,6 +122,7 @@ export function RoleEditor({ role }: { role: CareerRole }) {
           <textarea
             className={field}
             rows={6}
+            required
             value={values[key].join("\n")}
             onChange={(e) =>
               setValues((v) => ({ ...v, [key]: e.target.value.split("\n") }))

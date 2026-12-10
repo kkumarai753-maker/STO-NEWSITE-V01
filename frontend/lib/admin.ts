@@ -8,7 +8,7 @@ export const ADMIN_SIDEBAR_COOKIE = "admin_sidebar";
 /** Sidebar links. Settings and sign-out live in the profile menu (top right). */
 export const adminNav = [
   { label: "Dashboard", href: "/admin" },
-  { label: "Records", href: "/admin/records" },
+  { label: "Enquiries & feedback", href: "/admin/records" },
   { label: "Recruitment", href: "/admin/recruitment" },
 ] as const;
 
@@ -33,11 +33,12 @@ export const periodLabels = {
 export const RECORDS_PAGE_SIZES = [10, 20, 50] as const;
 export const RECORDS_DEFAULT_PER = 20;
 
-export type RecordsQuery = { q?: string; status?: string; period?: string; per?: number; page?: number };
+export type RecordsQuery = { q?: string; form?: string; status?: string; period?: string; per?: number; page?: number };
 
 /** URL for the records page with these filters (defaults are left out). Shared by server and client. */
-export function recordsHref({ q, status, period, per = RECORDS_DEFAULT_PER, page = 1 }: RecordsQuery) {
+export function recordsHref({ q, form, status, period, per = RECORDS_DEFAULT_PER, page = 1 }: RecordsQuery) {
   const qs = new URLSearchParams();
+  if (form) qs.set("form", form);
   if (q) qs.set("q", q);
   if (status) qs.set("status", status);
   if (period) qs.set("period", period);

@@ -1,5 +1,6 @@
 import "server-only";
 import type { ContactInput } from "@/lib/validation/contact";
+import type { FormSource } from "@/lib/form-sources";
 
 /**
  * Client for the FastAPI backend (../backend). Server-only: the API key never
@@ -16,7 +17,7 @@ export function isBackendConfigured() {
 
 export async function saveContactSubmission(
   data: ContactInput,
-  meta: { ipAddress?: string; userAgent?: string; suspectedSpam?: boolean } = {},
+  meta: { ipAddress?: string; userAgent?: string; suspectedSpam?: boolean; source?: FormSource } = {},
 ): Promise<SaveResult> {
   const baseUrl = process.env.BACKEND_API_URL?.replace(/\/$/, "");
   if (!baseUrl) return { ok: false, reason: "not-configured" };
@@ -30,7 +31,7 @@ export async function saveContactSubmission(
       },
       body: JSON.stringify({
         ...data,
-        source: "website",
+        source: meta.source ?? "contact",
         ip_address: meta.ipAddress?.slice(0, 45) || null,
         user_agent: meta.userAgent?.slice(0, 512) || null,
         status: meta.suspectedSpam ? "spam" : "new",

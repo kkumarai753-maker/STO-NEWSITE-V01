@@ -81,9 +81,17 @@ export default async function Page({
         </p>
       </section>
       <section>
-        <h2 className="text-heading-2">Role profiles</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-heading-2">Role profiles</h2>
+          <Link
+            href="/admin/recruitment/roles/new"
+            className="inline-flex min-h-10 items-center rounded-full bg-ink px-4 text-sm font-medium text-white hover:bg-ink/90"
+          >
+            Add a new role
+          </Link>
+        </div>
         <p className="mt-3 text-sm text-text-muted">
-          13 stable profiles. Drafts are not vacancies. Edit a role to review
+          Drafts are not vacancies. Edit a role to review
           its JD and change its publication status.
         </p>
         <div className="mt-5 grid gap-3 md:grid-cols-2">

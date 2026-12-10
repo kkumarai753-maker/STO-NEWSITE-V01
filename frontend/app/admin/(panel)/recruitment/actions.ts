@@ -12,8 +12,9 @@ export async function saveRole(previous: { message: string }, data: FormData) {
     return { message: "Please review the role fields." };
   }
   const id = String(data.get("id"));
-  if (!/^(WEB|SW|AI|SM)-\d{2}$/.test(id)) return { message: "Invalid role." };
-  const result = await adminRequest(`/careers/roles/${id}`, {
+  const creating = id === "new";
+  if (!creating && !/^((WEB|SW|AI|SM)-\d{2}|R-[0-9A-F]{8})$/.test(id)) return { message: "Invalid role." };
+  const result = await adminRequest<{ id: string }>(creating ? "/careers/roles" : `/careers/roles/${id}`, {
     token,
     method: "POST",
     body: payload,
@@ -25,6 +26,7 @@ export async function saveRole(previous: { message: string }, data: FormData) {
     };
   revalidatePath("/careers", "layout");
   revalidatePath("/admin/recruitment");
+  if (creating) redirect(`/admin/recruitment/roles/${result.data.id}`);
   return { message: "Role saved." };
 }
 export async function updateApplication(data: FormData) {

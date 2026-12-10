@@ -1,4 +1,5 @@
 "use client";
+import { FORM_SOURCE_FIELD, type FormSource } from "@/lib/form-sources";
 import { InternationalPhoneInput } from "@/components/forms/international-phone-input";
 
 import { serviceCategories } from "@/data/service-categories";
@@ -101,8 +102,10 @@ function validateField(
 
 export function ContactFormClient({
   deliveryAvailable,
+  source,
 }: {
   deliveryAvailable: boolean;
+  source: FormSource;
 }) {
   const [draft, setDraft] = useState<Values | null>(null);
   const [state, formAction, pending] = useActionState(
@@ -121,6 +124,7 @@ export function ContactFormClient({
   const startedAtRef = useRef<HTMLInputElement>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
   const uid = useId();
+  const isFeedback = source === "feedback";
   const id = (field: string) => `${uid}-${field}`;
 
   // Pre-fill from the URL once it is known. The server snapshot is empty, so
@@ -373,6 +377,8 @@ export function ContactFormClient({
         </p>
       ) : null}
 
+      <input type="hidden" name={FORM_SOURCE_FIELD} value={source} />
+
       {/* Spam protection: honeypot + timing */}
       <div
         aria-hidden
@@ -450,58 +456,74 @@ export function ContactFormClient({
             </LineField>
 
             <div className="sm:col-span-2">
-              <InternationalPhoneInput id={id("phone")} name="phone" value={values.phone} onChange={(value) => update("phone", value)} onBlur={() => blur("phone")} error={errors.phone} />
+              <InternationalPhoneInput
+                id={id("phone")}
+                name="phone"
+                value={values.phone}
+                onChange={(value) => update("phone", value)}
+                onBlur={() => blur("phone")}
+                error={errors.phone}
+              />
             </div>
           </div>
         </Chapter>
 
-        <Chapter
-          index="02"
-          title="What can we help with?"
-          note="Pick any that apply"
-        >
-          <div
-            role="group"
-            aria-label="What can we help with?"
-            className="flex flex-wrap gap-2"
+        {isFeedback ? null : (
+          <Chapter
+            index="02"
+            title="What can we help with?"
+            note="Pick any that apply"
           >
-            {TOPICS.map((topic) => {
-              const on = topics.includes(topic);
-              return (
-                <button
-                  key={topic}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggleTopic(topic)}
-                  className={cn(
-                    "inline-flex h-10 items-center gap-2 rounded-full border pr-4 pl-2.5 text-sm transition-[background-color,border-color,color] duration-200",
-                    on
-                      ? "border-sun bg-sun/12 text-text"
-                      : "border-line-strong text-text-muted hover:border-text/40 hover:text-text",
-                  )}
-                >
-                  <span
-                    aria-hidden
+            <div
+              role="group"
+              aria-label="What can we help with?"
+              className="flex flex-wrap gap-2"
+            >
+              {TOPICS.map((topic) => {
+                const on = topics.includes(topic);
+                return (
+                  <button
+                    key={topic}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggleTopic(topic)}
                     className={cn(
-                      "grid size-5 place-items-center rounded-full border transition-colors duration-200",
+                      "inline-flex h-10 items-center gap-2 rounded-full border pr-4 pl-2.5 text-sm transition-[background-color,border-color,color] duration-200",
                       on
-                        ? "border-sun bg-sun text-on-sun"
-                        : "border-line-input",
+                        ? "border-sun bg-sun/12 text-text"
+                        : "border-line-strong text-text-muted hover:border-text/40 hover:text-text",
                     )}
                   >
-                    {on ? <Check className="size-3" strokeWidth={3} /> : null}
-                  </span>
-                  {topic}
-                </button>
-              );
-            })}
-          </div>
-        </Chapter>
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "grid size-5 place-items-center rounded-full border transition-colors duration-200",
+                        on
+                          ? "border-sun bg-sun text-on-sun"
+                          : "border-line-input",
+                      )}
+                    >
+                      {on ? <Check className="size-3" strokeWidth={3} /> : null}
+                    </span>
+                    {topic}
+                  </button>
+                );
+              })}
+            </div>
+          </Chapter>
+        )}
 
-        <Chapter index="03" title="Tell us about it">
+        <Chapter
+          index={isFeedback ? "02" : "03"}
+          title={isFeedback ? "Your feedback" : "Tell us about it"}
+        >
           <LineField
             id={id("message")}
-            label="Your idea, goal or problem"
+            label={
+              isFeedback
+                ? "What worked, what didn't, or what we could do better"
+                : "Your idea, goal or problem"
+            }
             required
             error={errors.message}
           >
@@ -551,7 +573,7 @@ export function ContactFormClient({
             </>
           ) : (
             <>
-              Send Enquiry
+              {isFeedback ? "Send feedback" : "Send Enquiry"}
               <ButtonArrow />
             </>
           )}

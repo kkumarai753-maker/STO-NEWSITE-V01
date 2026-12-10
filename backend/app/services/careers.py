@@ -5,7 +5,6 @@ import hashlib
 import hmac
 import io
 import json
-import os
 import logging
 import re
 import secrets
@@ -21,7 +20,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from app.core.config import settings
 from app.models.admin import AdminUser
-from app.models.careers import CareerRole, CareerApplication
+from app.models.careers import CareerRole, CareerApplication, CareerResume
 from app.schemas.careers import CATEGORY_NAMES, CATEGORIES
 
 logging.getLogger("pypdf").disabled = True
@@ -57,13 +56,8 @@ def role_view(role, private=False):
 
 
 def configuration(db):
-    private_path = Path(settings.careers_storage_dir) if settings.careers_storage_dir else None
-    storage = bool(
-        private_path
-        and private_path.is_absolute()
-        and private_path.is_dir()
-        and os.access(private_path, os.W_OK)
-    )
+    # CVs are stored privately in the database (career_resumes), never on disk.
+    storage = True
     admin = db.scalar(select(AdminUser.id).where(AdminUser.is_active.is_(True)).limit(1)) is not None
     active = bool(
         settings.careers_enabled
@@ -78,7 +72,7 @@ def configuration(db):
         and settings.careers_email_enabled
         and settings.careers_templates_approved
         and settings.careers_resend_api_key
-        and re.fullmatch(r"[^\s@]+@sunrisetechorigin\.com", settings.careers_sender, re.I)
+        and re.fullmatch(r"[^\s@]+@sunrisetechorigin\.(com|in)", settings.careers_sender, re.I)
     )
     return {
         "applications_enabled": active,
@@ -143,10 +137,14 @@ def validate_cv(data, filename):
     )
 
 
-def cv_path(key):
+def cv_bytes(db, key):
+    """The stored CV for this key, or 404."""
     if not re.fullmatch(r"[a-f0-9]{48}\.(pdf|docx)", key or ""):
         raise HTTPException(404, "Resume not found.")
-    return Path(settings.careers_storage_dir) / key
+    resume = db.get(CareerResume, key)
+    if resume is None:
+        raise HTTPException(404, "Resume is unavailable.")
+    return resume.data
 
 
 def save_application(db, candidate, cv, filename, token, route, requester):
@@ -204,16 +202,12 @@ def save_application(db, candidate, cv, filename, token, route, requester):
     )
     try:
         if key:
-            path = cv_path(key)
-            with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as output:
-                output.write(cv)
+            db.add(CareerResume(key=key, data=cv))
         db.add(record)
         db.commit()
         db.refresh(record)
     except IntegrityError:
         db.rollback()
-        if key:
-            cv_path(key).unlink(missing_ok=True)
         existing = db.scalar(
             select(CareerApplication).where(CareerApplication.submission_hash == submission_hash)
         )
@@ -222,8 +216,6 @@ def save_application(db, candidate, cv, filename, token, route, requester):
         raise HTTPException(409, "Please retry using the original application details.")
     except Exception:
         db.rollback()
-        if key:
-            cv_path(key).unlink(missing_ok=True)
         raise HTTPException(503, "We could not save your application. Your form is unchanged; please retry.")
     return record
 
@@ -290,7 +282,7 @@ def submit_email(db, record):
     )
     payload = {
         "from": settings.careers_sender,
-        "to": ["info@sunrisetechorigin.com"],
+        "to": [settings.careers_recipient],
         "reply_to": person["email"],
         "subject": f"Career Application | {record.role_title} | {person['name']} | {record.id}",
         "text": body,
@@ -300,10 +292,10 @@ def submit_email(db, record):
             payload["attachments"] = [
                 {
                     "filename": "resume" + Path(record.cv_key).suffix,
-                    "content": base64.b64encode(cv_path(record.cv_key).read_bytes()).decode(),
+                    "content": base64.b64encode(cv_bytes(db, record.cv_key)).decode(),
                 }
             ]
-        except OSError:
+        except HTTPException:
             record.email_status = "failed"
             db.commit()
             return "failed"
@@ -370,7 +362,9 @@ def verify_ticket(ticket, record_id, session_id):
 
 def delete_application(db, record):
     if record.cv_key:
-        cv_path(record.cv_key).unlink(missing_ok=True)
+        resume = db.get(CareerResume, record.cv_key)
+        if resume is not None:
+            db.delete(resume)
     db.delete(record)
     db.commit()
 

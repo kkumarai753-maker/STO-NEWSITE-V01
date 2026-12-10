@@ -22,7 +22,7 @@ export function ContactSection() {
         </div>
 
         <div className="lg:col-span-7" data-reveal="scale">
-          <ContactForm />
+          <ContactForm source="home" />
         </div>
       </div>
     </section>

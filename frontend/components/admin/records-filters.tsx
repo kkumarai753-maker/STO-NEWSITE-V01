@@ -19,7 +19,7 @@ const SEARCH_DEBOUNCE_MS = 350;
 const ALL = "all";
 
 type Option = { value: string; label: string };
-type Current = { q: string; status?: string; period?: string; per: number };
+type Current = { q: string; form?: string; status?: string; period?: string; per: number };
 
 export function RecordsFilters({
   current,

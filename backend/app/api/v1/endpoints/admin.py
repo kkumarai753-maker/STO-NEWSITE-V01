@@ -11,7 +11,7 @@ from app.core.passwords import verify_password
 from app.core.security import require_api_key
 from app.models.contact import ContactStatus
 from app.schemas.admin import AdminMe, AdminRead, ChangePasswordRequest, DashboardStats, LoginRequest, LoginResponse
-from app.schemas.contact import ContactList
+from app.schemas.contact import ContactList, ContactRead, ContactUpdate
 from app.services import admin_service, contact_service
 from app.services.periods import Period, get_timezone
 
@@ -62,8 +62,34 @@ def list_contacts(
     status_filter: ContactStatus | None = Query(None, alias="status"),
     q: str | None = Query(None, max_length=200),
     period: Period | None = Query(None),
+    source: str | None = Query(None, max_length=50),
 ):
     items, total = contact_service.list_contacts(
-        db, limit=limit, offset=offset, status=status_filter, search=(q or "").strip() or None, period=period
+        db,
+        limit=limit,
+        offset=offset,
+        status=status_filter,
+        search=(q or "").strip() or None,
+        period=period,
+        source=(source or "").strip() or None,
     )
     return ContactList(items=items, total=total, limit=limit, offset=offset)
+
+
+def _contact_or_404(db, contact_id: int):
+    contact = contact_service.get_contact(db, contact_id)
+    if contact is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Record not found.")
+    return contact
+
+
+@router.post("/contacts/{contact_id}/status", response_model=ContactRead)
+def set_contact_status(contact_id: int, payload: ContactUpdate, _: CurrentAdminSession, db: DbSession):
+    """Move a record through new → contacted → closed (or mark it spam)."""
+    return contact_service.update_status(db, _contact_or_404(db, contact_id), payload.status)
+
+
+@router.post("/contacts/{contact_id}/delete", status_code=status.HTTP_204_NO_CONTENT)
+def delete_contact(contact_id: int, _: CurrentAdminSession, db: DbSession):
+    contact_service.delete_contact(db, _contact_or_404(db, contact_id))
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

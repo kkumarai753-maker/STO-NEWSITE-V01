@@ -1,12 +1,13 @@
 """Careers API. Private records always require an authenticated admin session."""
 
+import secrets
 import threading
 import time
 from collections import OrderedDict
 from datetime import datetime, date, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from pydantic import ValidationError
 from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
@@ -100,6 +101,26 @@ def admin_roles(_: CurrentAdminSession, db: DbSession):
         ],
         "configuration": service.configuration(db),
     }
+
+
+@router.post("/admin/careers/roles", status_code=201)
+def create_role(payload: RoleEdit, _: CurrentAdminSession, db: DbSession):
+    """Add a new role. Admins usually create it as a Draft, then open it."""
+    data = payload.model_dump()
+    role = CareerRole(
+        id=f"R-{secrets.token_hex(4).upper()}",
+        status=data.pop("status"),
+        slug=data.pop("slug"),
+        display_order=data.pop("display_order"),
+        content={**data, "visual_note": ""},
+    )
+    db.add(role)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Another role already uses that slug.")
+    return service.role_view(role, True)
 
 
 @router.post("/admin/careers/roles/{role_id}")
@@ -209,14 +230,13 @@ def resume(
         raise HTTPException(404, "No resume attached.")
     if record.expires_at.replace(tzinfo=timezone.utc) <= datetime.now(timezone.utc):
         raise HTTPException(410, "The resume retention period has expired.")
-    path = service.cv_path(record.cv_key)
-    if not path.is_file():
-        raise HTTPException(404, "Resume is unavailable.")
-    return FileResponse(
-        path,
+    data = service.cv_bytes(db, record.cv_key)
+    suffix = "." + record.cv_key.rsplit(".", 1)[-1]
+    return Response(
+        data,
         media_type="application/octet-stream",
-        filename="resume" + path.suffix,
         headers={
+            "Content-Disposition": f'attachment; filename="resume{suffix}"',
             "Cache-Control": "private, no-store",
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": "sandbox",

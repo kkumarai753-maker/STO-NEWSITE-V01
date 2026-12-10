@@ -33,8 +33,11 @@ def list_contacts(
     status: ContactStatus | None = None,
     search: str | None = None,
     period: Period | None = None,
+    source: str | None = None,
 ) -> tuple[list[ContactSubmission], int]:
     query = select(ContactSubmission)
+    if source is not None:
+        query = query.where(ContactSubmission.source == source)
     if status is not None:
         query = query.where(ContactSubmission.status == status)
     if search:
@@ -75,6 +78,11 @@ def update_status(db: Session, contact: ContactSubmission, status: ContactStatus
     db.commit()
     db.refresh(contact)
     return contact
+
+
+def delete_contact(db: Session, contact: ContactSubmission) -> None:
+    db.delete(contact)
+    db.commit()
 
 
 def _as_utc(value: datetime) -> datetime:

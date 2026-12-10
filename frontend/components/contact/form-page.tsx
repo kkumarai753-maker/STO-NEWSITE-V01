@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { FormSource } from "@/lib/form-sources";
 import { ContactForm } from "./contact-form";
 
 /**
@@ -10,11 +11,14 @@ export function FormPageBody({
   id,
   title,
   intro,
+  source,
   children,
 }: {
   id: string;
   title: ReactNode;
   intro?: ReactNode;
+  /** Which form this is, saved with each submission (default: contact). */
+  source?: FormSource;
   /** Left-column content under the intro (steps, contact details …). */
   children?: ReactNode;
 }) {
@@ -31,7 +35,7 @@ export function FormPageBody({
           </div>
         </div>
         <div className="lg:col-span-7">
-          <ContactForm />
+          <ContactForm source={source} />
         </div>
       </div>
     </section>

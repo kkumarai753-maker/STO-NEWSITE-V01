@@ -113,3 +113,24 @@ def test_admin_contact_listing_search_filter_and_paging(admin_client, engine):
     assert admin_client.get("/api/v1/admin/contacts?period=today").json()["total"] == 6
     assert admin_client.get("/api/v1/admin/contacts?status=spam").json()["total"] == 0
     assert admin_client.get("/api/v1/admin/contacts?period=bogus").status_code == 422
+
+
+def test_admin_listing_filters_by_form(admin_client):
+    feedback = _add_contact(admin_client, source="feedback", email="fb@example.com")
+    _add_contact(admin_client, source="proposal", email="pr@example.com")
+    res = admin_client.get("/api/v1/admin/contacts", params={"source": "feedback"}).json()
+    assert [c["id"] for c in res["items"]] == [feedback]
+    assert res["total"] == 1
+
+
+def test_admin_can_change_status_and_delete(client, admin_client):
+    contact_id = _add_contact(admin_client)
+    url = f"/api/v1/admin/contacts/{contact_id}"
+    res = admin_client.post(f"{url}/status", json={"status": "contacted"})
+    assert res.status_code == 200 and res.json()["status"] == "contacted"
+    assert admin_client.post(f"{url}/status", json={"status": "bogus"}).status_code == 422
+    # Needs an admin session, not just the API key.
+    assert client.post(f"{url}/status", json={"status": "closed"}, headers={"Authorization": "Bearer bogus"}).status_code == 401
+    assert admin_client.post(f"{url}/delete").status_code == 204
+    assert admin_client.post(f"{url}/delete").status_code == 404
+    assert admin_client.post("/api/v1/admin/contacts/999999/status", json={"status": "closed"}).status_code == 404

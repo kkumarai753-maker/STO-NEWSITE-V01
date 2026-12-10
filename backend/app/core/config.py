@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,7 +30,19 @@ class Settings(BaseSettings):
     # IANA time zone that defines "today" and "this month" on the dashboard.
     timezone: str = "Asia/Kolkata"
 
-    # Recruitment stays inactive until private durable storage and reviewed policies exist.
+    # Serverless hosts (Vercel) have no start-up script: when true, the API
+    # applies database migrations itself on a cold start (under a Postgres lock).
+    auto_migrate: bool = False
+    # First admin, created on start-up only while no admin exists yet. Remove the
+    # password from the host's settings after the first sign-in.
+    admin_bootstrap_email: str = ""
+    admin_bootstrap_password: str = ""
+    admin_bootstrap_name: str = "Admin"
+    # Secret Vercel Cron sends to the scheduled clean-up endpoint.
+    cron_secret: str = ""
+
+    # Recruitment stays inactive until reviewed policies exist. CVs are stored in
+    # the database; careers_storage_dir is no longer used.
     careers_enabled: bool = False
     careers_storage_dir: str = ""
     careers_retention_days: int = Field(default=0, ge=0, le=3650)
@@ -39,7 +51,18 @@ class Settings(BaseSettings):
     careers_email_enabled: bool = False
     careers_templates_approved: bool = False
     careers_sender: str = ""
+    # Where application emails go (the hiring inbox).
+    careers_recipient: str = "support@sunrisetechorigin.in"
     careers_resend_api_key: str = ""
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, value: str) -> str:
+        """Hosted Postgres (Neon, Supabase, Vercel) hands out postgres:// URLs; SQLAlchemy needs the driver named."""
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return "postgresql+psycopg://" + value[len(prefix):]
+        return value
 
     @property
     def is_production(self) -> bool:
