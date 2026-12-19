@@ -294,9 +294,10 @@ export const sections: Section[] = [
   {
     key: "notifications",
     kind: "setting",
-    title: "Email alerts",
-    summary: "Get an email whenever someone sends an enquiry or feedback.",
-    description: "Alerts are sent by the backend as soon as a form is submitted. The visitor's email is set as reply-to.",
+    title: "Email alerts & customer thank-you",
+    summary: "Get an email for every enquiry, and send the customer an automatic thank-you.",
+    description:
+      "Both are sent by the backend as soon as a form is submitted, from your business mailbox. The alert includes the customer's email and phone.",
     fields: [
       { name: "enabled", label: "Send an email for each new enquiry", type: "checkbox", wide: true },
       {
@@ -307,6 +308,24 @@ export const sections: Section[] = [
         hint: "Leave empty to use the default address set on the backend (NOTIFY_TO).",
       },
       { name: "forms", label: "Which forms send an alert", type: "checkboxes", options: formSourceOptions, wide: true },
+      { name: "auto_reply", label: "Send the customer an automatic thank-you email", type: "checkbox", wide: true },
+      {
+        name: "auto_reply_forms",
+        label: "Which forms send the thank-you",
+        type: "checkboxes",
+        options: formSourceOptions,
+        wide: true,
+      },
+      { name: "auto_reply_subject", label: "Thank-you email subject", type: "text", wide: true, max: 200 },
+      {
+        name: "auto_reply_message",
+        label: "Thank-you email message",
+        type: "textarea",
+        wide: true,
+        rows: 10,
+        max: 4000,
+        hint: "Write {name} where the customer's name should appear.",
+      },
     ],
   },
 ];

@@ -198,6 +198,32 @@ def send_alert(contact_id: int) -> None:
         )
 
 
+def _auto_reply_defaults() -> dict:
+    from app.schemas.content import NotificationSettings
+
+    return NotificationSettings().model_dump()
+
+
+def send_auto_reply(contact_id: int) -> None:
+    """Thank-you email to the customer (runs after the response, like the alert)."""
+    if not mailer.is_configured():
+        return
+    with SessionLocal() as db:
+        contact = db.get(ContactSubmission, contact_id)
+        if contact is None or not contact.email or contact.status == ContactStatus.spam:
+            return
+        prefs = {**_auto_reply_defaults(), **_notification_settings(db)}
+        if not prefs.get("auto_reply") or contact.source not in prefs.get("auto_reply_forms", []):
+            return
+        name = (contact.name or "").strip() or "there"
+        mailer.send_email(
+            to=contact.email,
+            subject=prefs["auto_reply_subject"].replace("{name}", name),
+            text=prefs["auto_reply_message"].replace("{name}", name),
+            idempotency_key=f"contact-auto-reply-{contact.id}",
+        )
+
+
 def get_contact(db: Session, contact_id: int) -> ContactSubmission | None:
     return db.get(ContactSubmission, contact_id)
 

@@ -10,15 +10,18 @@ import { serviceCategories } from "@/data/service-categories";
 import { emailHref, whatsappHref } from "@/config/site";
 const initial: ContactFormState = { status: "idle" };
 const empty = { name: "", email: "", phone: "", requirement: "", details: "" };
-export function CallbackForm({
-  deliveryAvailable,
-}: {
-  deliveryAvailable: boolean;
-}) {
+/** Whether a draft is needed is decided by the server on submit (deliveryAvailable is informational). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function CallbackForm(_props: { deliveryAvailable?: boolean }) {
   const [values, setValues] = useState(empty);
   const [phoneError, setPhoneError] = useState<string>();
   const [draft, setDraft] = useState(false);
   const [state, action, pending] = useActionState(submitCallback, initial);
+  const [prevState, setPrevState] = useState(state);
+  if (state !== prevState) {
+    setPrevState(state);
+    if (state.status === "error" && state.unavailable) setDraft(true);
+  }
   const time = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (time.current) time.current.value = String(Date.now());
@@ -91,15 +94,11 @@ export function CallbackForm({
           return;
         }
         setPhoneError(undefined);
-        if (!deliveryAvailable) {
-          e.preventDefault();
-          setDraft(true);
-        }
       }}
       className="mt-5 space-y-4"
       aria-busy={pending}
     >
-      {state.status === "error" ? (
+      {state.status === "error" && !state.unavailable ? (
         <p
           role="alert"
           className="rounded-xl bg-red-50 p-3 text-sm text-[#b12525]"
@@ -183,11 +182,6 @@ export function CallbackForm({
           Privacy Policy
         </Link>
       </p>
-      {!deliveryAvailable ? (
-        <p className="text-xs leading-relaxed text-text-muted">
-          Choose email or WhatsApp in the next step, then send your request there.
-        </p>
-      ) : null}
       <button
         disabled={pending}
         className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f28b27] px-5 text-sm font-semibold text-[#182b41] transition-colors hover:bg-[#ffab50] disabled:opacity-60"

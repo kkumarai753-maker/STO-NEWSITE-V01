@@ -16,6 +16,7 @@ def create_contact(payload: ContactCreate, db: DbSession, background: Background
     """Store a submission from the website contact form and email an alert (if set up)."""
     contact = contact_service.create_contact(db, payload)
     background.add_task(contact_service.send_alert, contact.id)
+    background.add_task(contact_service.send_auto_reply, contact.id)
     return contact
 
 

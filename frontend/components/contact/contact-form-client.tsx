@@ -105,11 +105,11 @@ function validateField(
 }
 
 export function ContactFormClient({
-  deliveryAvailable,
   source,
   settings = builtInSettings.forms,
 }: {
-  deliveryAvailable: boolean;
+  /** Informational only: whether a draft is needed is decided by the server on submit. */
+  deliveryAvailable?: boolean;
   source: FormSource;
   /** Wording, topics and rules saved in the admin panel (Forms & email alerts). */
   settings?: FormSettings;
@@ -163,6 +163,11 @@ export function ContactFormClient({
       setShowSuccess(true);
     } else if (state.status === "error") {
       setErrors(state.fieldErrors ?? {});
+      // The server could not store or deliver it: offer a draft the visitor sends themselves.
+      if (state.unavailable) {
+        const trimmed = Object.fromEntries(contactFields.map((f) => [f, values[f].trim()])) as Values;
+        setDraft({ ...trimmed, message: composeMessage(topics, trimmed.message) });
+      }
     }
   }
 
@@ -231,15 +236,8 @@ export function ContactFormClient({
       if (first) document.getElementById(id(first))?.focus();
       return;
     }
-    // Without a delivery provider, prepare a draft the visitor sends themselves.
-    // Never claim a message was delivered merely because a form was filled out.
-    if (!deliveryAvailable) {
-      event.preventDefault();
-      setDraft({
-        ...trimmed,
-        message: composeMessage(topics, trimmed.message),
-      });
-    }
+    // Always submit to the server. It stores the enquiry, or answers "unavailable"
+    // and the form then offers an email/WhatsApp draft (never a false "sent").
   };
 
   // Grow the message box with its content.
@@ -341,7 +339,7 @@ export function ContactFormClient({
     );
   }
 
-  const showBanner = state.status === "error" && state.message && !pending;
+  const showBanner = state.status === "error" && !state.unavailable && state.message && !pending;
   const requiredDone = REQUIRED.filter((f) => !validateField(f, values, phoneRequired)).length;
   const progress = requiredDone / REQUIRED.length;
 
@@ -382,13 +380,6 @@ export function ContactFormClient({
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <p>{state.message}</p>
         </div>
-      ) : null}
-
-      {!deliveryAvailable ? (
-        <p className="mt-5 rounded-xl border border-line bg-primary-light/50 p-4 text-sm leading-relaxed text-text-muted">
-          Fill in your brief, then choose email or WhatsApp to send it directly.
-          No account needed.
-        </p>
       ) : null}
 
       <input type="hidden" name={FORM_SOURCE_FIELD} value={source} />

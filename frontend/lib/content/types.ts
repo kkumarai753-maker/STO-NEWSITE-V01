@@ -51,7 +51,16 @@ export type FormSettings = {
 
 export type FormSource = "contact" | "home" | "proposal" | "callback" | "feedback" | "website";
 
-export type NotificationSettings = { enabled: boolean; recipient: string; forms: FormSource[] };
+export type NotificationSettings = {
+  enabled: boolean;
+  recipient: string;
+  forms: FormSource[];
+  /** Automatic thank-you email to the customer; {name} becomes their name. */
+  auto_reply: boolean;
+  auto_reply_forms: FormSource[];
+  auto_reply_subject: string;
+  auto_reply_message: string;
+};
 
 export type Settings = {
   business: BusinessInfo;

@@ -8,20 +8,18 @@ import { proposalMessage } from "@/lib/validation/proposal";
 import { validateContact } from "@/lib/validation/contact";
 import { submitProposal } from "@/app/actions/proposal";
 import { siteConfig } from "@/config/site";
-export function ProposalForm({
-  deliveryAvailable,
-}: {
-  deliveryAvailable: boolean;
-}) {
+/** Whether a draft is needed is decided by the server on submit (deliveryAvailable is informational). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function ProposalForm(_props: { deliveryAvailable?: boolean }) {
   const params = useSearchParams();
   const router = useRouter();
   const categoryParam = params.get("category");
   const serviceParam = SERVICES.find((s) => s.id === params.get("service") || (params.get("services") ?? "").split(",").includes(s.id));
   const category = serviceCategories.find((c) => c.id === categoryParam)?.id ?? serviceParam?.category ?? "";
-  return <CategoryProposalForm key={params.toString()} deliveryAvailable={deliveryAvailable} category={category} initialServices={[params.get("service") ?? "", ...(params.get("services") ?? "").split(",")]} onCategoryChange={(value) => router.replace(`/build-your-proposal?category=${encodeURIComponent(value)}`, { scroll: false })} />;
+  return <CategoryProposalForm key={params.toString()} category={category} initialServices={[params.get("service") ?? "", ...(params.get("services") ?? "").split(",")]} onCategoryChange={(value) => router.replace(`/build-your-proposal?category=${encodeURIComponent(value)}`, { scroll: false })} />;
 }
 
-function CategoryProposalForm({deliveryAvailable, category, initialServices, onCategoryChange}: {deliveryAvailable:boolean;category:string;initialServices:string[];onCategoryChange:(value:string)=>void}) {
+function CategoryProposalForm({category, initialServices, onCategoryChange}: {category:string;initialServices:string[];onCategoryChange:(value:string)=>void}) {
   const [selected, setSelected] = useState<string[]>(() =>
     SERVICES.filter(
       (s) =>
@@ -35,6 +33,12 @@ function CategoryProposalForm({deliveryAvailable, category, initialServices, onC
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
+  const [pendingDraft, setPendingDraft] = useState("");
+  const [prevState, setPrevState] = useState(state);
+  if (state !== prevState) {
+    setPrevState(state);
+    if (state.status === "error" && state.unavailable) setDraft(pendingDraft);
+  }
   useEffect(() => {
     if (started.current) started.current.value = String(Date.now());
   }, []);
@@ -42,7 +46,7 @@ function CategoryProposalForm({deliveryAvailable, category, initialServices, onC
     "mt-2 w-full rounded-xl border border-line bg-white p-3 text-text";
   return (
     <form
-      action={deliveryAvailable ? action : undefined}
+      action={action}
       onSubmit={(event) => {
         setError("");
         setDraft("");
@@ -65,12 +69,8 @@ function CategoryProposalForm({deliveryAvailable, category, initialServices, onC
             );
             return;
           }
-          if (!deliveryAvailable) {
-            event.preventDefault();
-            setDraft(
-              `Name: ${result.data.name}\nEmail: ${result.data.email}\nPhone: ${result.data.phone}\n\n${message}`,
-            );
-          }
+          // Kept in case the server answers "unavailable"; then it is offered as a draft.
+          setPendingDraft(`Name: ${result.data.name}\nEmail: ${result.data.email}\nPhone: ${result.data.phone}\n\n${message}`);
         } catch (e) {
           event.preventDefault();
           setError(
@@ -196,11 +196,6 @@ function CategoryProposalForm({deliveryAvailable, category, initialServices, onC
             ? "Sending…"
             : "Send Enquiry"}
         </button>
-        {!deliveryAvailable && (
-          <p className="text-sm text-text-muted">
-            Choose email or WhatsApp in the next step, then send your request there.
-          </p>
-        )}
       </fieldset>
       <p role="status" aria-live="polite">
         {error || state.message}

@@ -19,6 +19,8 @@ export type ContactFormState = {
   status: "idle" | "success" | "error";
   message?: string;
   fieldErrors?: ContactFieldErrors;
+  /** Nothing can store or deliver the message: the form offers an email/WhatsApp draft instead. */
+  unavailable?: boolean;
 };
 
 /** 5 submissions per 10 minutes per client. */
@@ -125,6 +127,13 @@ export async function submitContact(
   //    kept for review, so it is not sent on.
   if (suspectedSpam) return received(parsed.data.name, source);
   const delivery = await deliverContactSubmission(parsed.data);
+  if (!delivery.ok && delivery.reason === "not-configured") {
+    return {
+      status: "error",
+      unavailable: true,
+      message: `Online sending is unavailable right now. Please send your details by email or WhatsApp.`,
+    };
+  }
   if (!delivery.ok) {
     return {
       status: "error",

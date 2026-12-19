@@ -94,6 +94,18 @@ class FormSettings(Doc):
     phone_required: bool = False
 
 
+DEFAULT_AUTO_REPLY_SUBJECT = "Thank you for contacting Sunrise Tech Origin"
+DEFAULT_AUTO_REPLY_MESSAGE = """Dear {name},
+
+Thank you for contacting Sunrise Tech Origin. We have received your enquiry, and a member of our team will get back to you within 24 hours.
+
+If your requirement is urgent, simply reply to this email and we will prioritise it.
+
+Warm regards,
+Team Sunrise Tech Origin
+https://sunrisetechorigin.com"""
+
+
 class NotificationSettings(Doc):
     enabled: bool = True
     recipient: str = Field(default="", max_length=254, pattern=r"^$|" + EMAIL_PATTERN)
@@ -101,6 +113,13 @@ class NotificationSettings(Doc):
     forms: list[Literal["contact", "home", "proposal", "callback", "feedback", "website"]] = Field(
         default_factory=lambda: ["contact", "home", "proposal", "callback", "feedback", "website"]
     )
+    # Automatic thank-you email to the customer. {name} is replaced by their name.
+    auto_reply: bool = True
+    auto_reply_forms: list[Literal["contact", "home", "proposal", "callback", "feedback", "website"]] = Field(
+        default_factory=lambda: ["contact", "home", "proposal", "callback", "website"]
+    )
+    auto_reply_subject: str = Field(default=DEFAULT_AUTO_REPLY_SUBJECT, min_length=1, max_length=200)
+    auto_reply_message: str = Field(default=DEFAULT_AUTO_REPLY_MESSAGE, min_length=1, max_length=4000)
 
 
 SETTINGS: dict[str, type[Doc]] = {

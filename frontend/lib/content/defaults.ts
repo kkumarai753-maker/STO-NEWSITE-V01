@@ -36,6 +36,20 @@ export const builtInSettings: Settings = {
     enabled: true,
     recipient: "",
     forms: ["contact", "home", "proposal", "callback", "feedback", "website"],
+    auto_reply: true,
+    auto_reply_forms: ["contact", "home", "proposal", "callback", "website"],
+    auto_reply_subject: "Thank you for contacting Sunrise Tech Origin",
+    auto_reply_message: [
+      "Dear {name},",
+      "",
+      "Thank you for contacting Sunrise Tech Origin. We have received your enquiry, and a member of our team will get back to you within 24 hours.",
+      "",
+      "If your requirement is urgent, simply reply to this email and we will prioritise it.",
+      "",
+      "Warm regards,",
+      "Team Sunrise Tech Origin",
+      "https://sunrisetechorigin.com",
+    ].join("\n"),
   },
 };
 

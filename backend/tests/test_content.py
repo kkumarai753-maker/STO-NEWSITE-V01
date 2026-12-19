@@ -114,3 +114,29 @@ def test_notes_export_and_reply_needs_email(admin_client):
     assert "'=HYPERLINK(1)" in csv.text  # formula neutralised
 
     assert admin_client.post(f"{API}/admin/contacts/{contact['id']}/delete").status_code == 204
+
+
+def test_new_enquiry_sends_alert_and_thank_you(admin_client, engine, monkeypatch):
+    from sqlalchemy.orm import sessionmaker
+
+    from app.services import contact_service, mailer
+
+    sent = []
+    monkeypatch.setattr(mailer, "is_configured", lambda: True)
+    monkeypatch.setattr(mailer, "send_email", lambda **kw: sent.append(kw) or True)
+    monkeypatch.setattr(contact_service, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+
+    admin_client.post(f"{API}/contacts", json={"name": "Asha Rao", "email": "asha@example.com", "phone": "", "message": "Need a website please"})
+    to = {m["to"]: m for m in sent}
+    assert "asha@example.com" in to and to["asha@example.com"]["subject"] == "Thank you for contacting Sunrise Tech Origin"
+    assert to["asha@example.com"]["text"].startswith("Dear Asha Rao,")
+
+    # Editable, and can be switched off from the admin panel.
+    saved = admin_client.post(
+        f"{API}/admin/settings/notifications",
+        json={"auto_reply": False, "auto_reply_subject": "Thanks {name}", "auto_reply_message": "Hi {name}"},
+    )
+    assert saved.status_code == 200, saved.text
+    sent.clear()
+    admin_client.post(f"{API}/contacts", json={"name": "Ravi", "email": "ravi@example.com", "phone": "", "message": "Need an app built"})
+    assert [m["to"] for m in sent if m["to"] == "ravi@example.com"] == []
