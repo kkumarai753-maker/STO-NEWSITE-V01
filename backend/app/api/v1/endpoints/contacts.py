@@ -1,6 +1,6 @@
 """Contact form endpoints."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 
 from app.api.deps import DbSession
 from app.core.security import require_api_key
@@ -12,9 +12,11 @@ router = APIRouter(prefix="/contacts", tags=["contacts"], dependencies=[Depends(
 
 
 @router.post("", response_model=ContactRead, status_code=status.HTTP_201_CREATED)
-def create_contact(payload: ContactCreate, db: DbSession):
-    """Store a submission from the website contact form."""
-    return contact_service.create_contact(db, payload)
+def create_contact(payload: ContactCreate, db: DbSession, background: BackgroundTasks):
+    """Store a submission from the website contact form and email an alert (if set up)."""
+    contact = contact_service.create_contact(db, payload)
+    background.add_task(contact_service.send_alert, contact.id)
+    return contact
 
 
 @router.get("", response_model=ContactList)

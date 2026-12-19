@@ -12,7 +12,8 @@ from app.core.security import require_api_key
 from app.models.contact import ContactStatus
 from app.schemas.admin import AdminMe, AdminRead, ChangePasswordRequest, DashboardStats, LoginRequest, LoginResponse
 from app.schemas.contact import ContactList, ContactRead, ContactUpdate
-from app.services import admin_service, contact_service
+from app.schemas.content import NoteCreate, NoteRead, ReplyCreate
+from app.services import admin_service, contact_service, mailer
 from app.services.periods import Period, get_timezone
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_api_key)])
@@ -93,3 +94,55 @@ def set_contact_status(contact_id: int, payload: ContactUpdate, _: CurrentAdminS
 def delete_contact(contact_id: int, _: CurrentAdminSession, db: DbSession):
     contact_service.delete_contact(db, _contact_or_404(db, contact_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---- Notes, replies and export ------------------------------------------------------
+
+@router.get("/contacts/{contact_id}/notes", response_model=list[NoteRead])
+def list_notes(contact_id: int, _: CurrentAdminSession, db: DbSession):
+    return contact_service.list_notes(db, _contact_or_404(db, contact_id))
+
+
+@router.post("/contacts/{contact_id}/notes", response_model=NoteRead, status_code=status.HTTP_201_CREATED)
+def add_note(contact_id: int, payload: NoteCreate, session: CurrentAdminSession, db: DbSession):
+    contact = _contact_or_404(db, contact_id)
+    return contact_service.add_note(db, contact, payload.body, author=session.admin.name)
+
+
+@router.post("/contacts/{contact_id}/notes/{note_id}/delete", status_code=status.HTTP_204_NO_CONTENT)
+def delete_note(contact_id: int, note_id: int, _: CurrentAdminSession, db: DbSession):
+    contact_service.delete_note(db, _contact_or_404(db, contact_id), note_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/contacts/{contact_id}/reply", response_model=NoteRead, status_code=status.HTTP_201_CREATED)
+def reply(contact_id: int, payload: ReplyCreate, session: CurrentAdminSession, db: DbSession):
+    """Email the customer from the business address and keep a copy on the record."""
+    contact = _contact_or_404(db, contact_id)
+    if not mailer.is_configured():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Email sending is not set up yet.")
+    return contact_service.send_reply(db, contact, payload.subject, payload.body, author=session.admin.name)
+
+
+@router.get("/contacts-export")
+def export_contacts(
+    _: CurrentAdminSession,
+    db: DbSession,
+    status_filter: ContactStatus | None = Query(None, alias="status"),
+    q: str | None = Query(None, max_length=200),
+    period: Period | None = Query(None),
+    source: str | None = Query(None, max_length=50),
+):
+    """All matching records as CSV (opens in Excel)."""
+    body = contact_service.export_csv(
+        db,
+        status=status_filter,
+        search=(q or "").strip() or None,
+        period=period,
+        source=(source or "").strip() or None,
+    )
+    return Response(
+        content=body,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="enquiries.csv"'},
+    )

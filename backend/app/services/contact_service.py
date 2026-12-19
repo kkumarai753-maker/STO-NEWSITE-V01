@@ -1,9 +1,17 @@
 """Database operations for contact submissions."""
 
+import csv
+import io
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import distinct, func, or_, select
+from fastapi import HTTPException, status as http_status
 from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.db.session import SessionLocal
+from app.models.content import ContactNote, SiteSetting
+from app.services import mailer
 
 from app.models.contact import ContactStatus, ContactSubmission
 from app.schemas.admin import ContactTotals, DashboardStats, DayCount, SourceCount, StatusCount
@@ -25,16 +33,13 @@ def _escape_like(value: str) -> str:
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-def list_contacts(
-    db: Session,
+def _filtered_query(
     *,
-    limit: int,
-    offset: int,
     status: ContactStatus | None = None,
     search: str | None = None,
     period: Period | None = None,
     source: str | None = None,
-) -> tuple[list[ContactSubmission], int]:
+):
     query = select(ContactSubmission)
     if source is not None:
         query = query.where(ContactSubmission.source == source)
@@ -60,6 +65,20 @@ def list_contacts(
         query = query.where(ContactSubmission.created_at >= start)
         if end is not None:
             query = query.where(ContactSubmission.created_at < end)
+    return query
+
+
+def list_contacts(
+    db: Session,
+    *,
+    limit: int,
+    offset: int,
+    status: ContactStatus | None = None,
+    search: str | None = None,
+    period: Period | None = None,
+    source: str | None = None,
+) -> tuple[list[ContactSubmission], int]:
+    query = _filtered_query(status=status, search=search, period=period, source=source)
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     rows = db.scalars(
         query.order_by(ContactSubmission.created_at.desc(), ContactSubmission.id.desc())
@@ -67,6 +86,116 @@ def list_contacts(
         .offset(offset)
     ).all()
     return list(rows), total
+
+
+def _csv_cell(value) -> str:
+    """Neutralise spreadsheet formulas (=, +, -, @) so a submitted message can't run in Excel."""
+    text = "" if value is None else str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
+def export_csv(db: Session, **filters) -> str:
+    tz = get_timezone()
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(["ID", "Received", "Form", "Status", "Name", "Email", "Phone", "Message"])
+    rows = db.scalars(
+        _filtered_query(**filters).order_by(ContactSubmission.created_at.desc(), ContactSubmission.id.desc())
+    )
+    for c in rows:
+        writer.writerow(
+            [
+                c.id,
+                _as_utc(c.created_at).astimezone(tz).strftime("%Y-%m-%d %H:%M"),
+                _csv_cell(c.source),
+                c.status.value,
+                _csv_cell(c.name),
+                _csv_cell(c.email),
+                _csv_cell(c.phone),
+                _csv_cell(c.message),
+            ]
+        )
+    # A BOM makes Excel read the file as UTF-8 (names in Hindi etc. stay intact).
+    return "\ufeff" + out.getvalue()
+
+
+# ---- Notes and replies ----------------------------------------------------------------
+
+def list_notes(db: Session, contact: ContactSubmission) -> list[ContactNote]:
+    return list(
+        db.scalars(
+            select(ContactNote).where(ContactNote.contact_id == contact.id).order_by(ContactNote.created_at, ContactNote.id)
+        )
+    )
+
+
+def add_note(db: Session, contact: ContactSubmission, body: str, *, author: str, kind: str = "note", subject: str = "") -> ContactNote:
+    note = ContactNote(contact_id=contact.id, kind=kind, subject=subject, body=body, author=author[:100])
+    db.add(note)
+    db.commit()
+    db.refresh(note)
+    return note
+
+
+def delete_note(db: Session, contact: ContactSubmission, note_id: int) -> None:
+    note = db.get(ContactNote, note_id)
+    if note is None or note.contact_id != contact.id:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Note not found.")
+    if note.kind == "reply":
+        raise HTTPException(http_status.HTTP_400_BAD_REQUEST, "Sent replies are kept as a record.")
+    db.delete(note)
+    db.commit()
+
+
+def send_reply(db: Session, contact: ContactSubmission, subject: str, body: str, *, author: str) -> ContactNote:
+    if not mailer.send_email(to=contact.email, subject=subject, text=body, reply_to=_alert_recipient(db) or None):
+        raise HTTPException(http_status.HTTP_502_BAD_GATEWAY, "The email could not be sent. Please try again.")
+    if contact.status == ContactStatus.new:
+        contact.status = ContactStatus.contacted
+    return add_note(db, contact, body, author=author, kind="reply", subject=subject)
+
+
+# ---- New-submission alerts ------------------------------------------------------------
+
+def _notification_settings(db: Session) -> dict:
+    row = db.get(SiteSetting, "notifications")
+    return row.value if row else {}
+
+
+def _alert_recipient(db: Session) -> str:
+    return _notification_settings(db).get("recipient") or settings.notify_to
+
+
+def send_alert(contact_id: int) -> None:
+    """Runs after the response is sent (BackgroundTasks), with its own session."""
+    if not mailer.is_configured():
+        return
+    with SessionLocal() as db:
+        contact = db.get(ContactSubmission, contact_id)
+        if contact is None:
+            return
+        prefs = _notification_settings(db)
+        if prefs.get("enabled") is False or contact.source not in prefs.get("forms", [contact.source]):
+            return
+        kind = "feedback" if contact.source == "feedback" else "enquiry"
+        lines = [
+            f"New {kind} from the website ({contact.source} form).",
+            "",
+            f"Name:  {contact.name}",
+            f"Email: {contact.email}",
+            f"Phone: {contact.phone or '-'}",
+            "",
+            contact.message,
+            "",
+            "Open the admin panel to reply or update its status.",
+        ]
+        mailer.send_email(
+            to=_alert_recipient(db),
+            subject=f"New {kind}: {contact.name}",
+            text="\n".join(lines),
+            reply_to=contact.email,
+            idempotency_key=f"contact-alert-{contact.id}",
+        )
 
 
 def get_contact(db: Session, contact_id: int) -> ContactSubmission | None:

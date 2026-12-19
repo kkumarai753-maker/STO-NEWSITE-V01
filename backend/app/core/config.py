@@ -55,6 +55,14 @@ class Settings(BaseSettings):
     careers_recipient: str = "info@sunrisetechorigin.com"
     careers_resend_api_key: str = ""
 
+    # Outgoing email for new-submission alerts and replies from the admin panel
+    # (Resend). Off until both are set; NOTIFY_FROM must be on a verified domain,
+    # e.g. "Sunrise Tech Origin <hello@sunrisetechorigin.com>". NOTIFY_TO is the
+    # default alert inbox; the admin panel can change it.
+    resend_api_key: str = ""
+    notify_from: str = ""
+    notify_to: str = "info@sunrisetechorigin.com"
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, value: str) -> str:
