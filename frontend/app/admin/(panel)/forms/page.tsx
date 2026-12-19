@@ -62,8 +62,9 @@ export default async function FormsPage({ searchParams }: PageProps<"/admin/form
       ) : (
         <Alert tone="info">
           Email sending is not set up yet, so alerts and replies from the admin can&apos;t be sent. Add{" "}
-          <code>RESEND_API_KEY</code> and <code>NOTIFY_FROM</code> (an address on a domain verified in Resend) to the
-          backend&apos;s environment variables on Vercel, then redeploy the backend. Until then, enquiries are still saved
+          <code>HOSTINGER_MAIL_TOKEN</code> and <code>HOSTINGER_MAILBOX_ID</code> (your Hostinger Email mailbox) or{" "}
+          <code>RESEND_API_KEY</code> and <code>NOTIFY_FROM</code> to the backend&apos;s environment variables on Vercel,
+          then redeploy the backend. Until then, enquiries are still saved
           here and you can reply from your own email app.
         </Alert>
       )}

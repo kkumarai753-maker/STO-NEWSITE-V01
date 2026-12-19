@@ -61,6 +61,11 @@ class Settings(BaseSettings):
     # default alert inbox; the admin panel can change it.
     resend_api_key: str = ""
     notify_from: str = ""
+    # Alternative to Resend: send from a Hostinger Email mailbox via the Hostinger
+    # Mail API. Used when both are set (token from hPanel > Agentic Mail > API
+    # access, or the Hostinger API's mail token endpoint; mailbox resource id "AC...").
+    hostinger_mail_token: str = ""
+    hostinger_mailbox_id: str = ""
     notify_to: str = "info@sunrisetechorigin.com"
 
     @field_validator("database_url")
