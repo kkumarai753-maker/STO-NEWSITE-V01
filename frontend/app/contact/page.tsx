@@ -4,7 +4,8 @@ import { PageSchema } from "@/components/seo/json-ld";
 import { FormPageBody } from "@/components/contact/form-page";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { PageHero } from "@/components/ui/page-hero";
-import { emailHref, phoneHref, siteConfig, whatsappHref } from "@/config/site";
+import { contactLinks } from "@/lib/business";
+import { getSetting } from "@/lib/server/content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata("/contact");
@@ -12,9 +13,11 @@ export const metadata = pageMetadata("/contact");
 /** The contact form's Server Action saves via the backend, which may need time to wake from sleep. */
 export const maxDuration = 60;
 
-export default function ContactPage() {
-  const whatsapp = whatsappHref("Hi, I'd like to discuss a project with Sunrise Tech Origin.");
-  const phone = phoneHref();
+export default async function ContactPage() {
+  const business = await getSetting("business");
+  const links = contactLinks(business);
+  const whatsapp = links.whatsapp("Hi, I'd like to discuss a project with Sunrise Tech Origin.");
+  const phone = links.phone;
 
   const channels = [
     whatsapp && {
@@ -28,14 +31,14 @@ export default function ContactPage() {
       href: phone,
       external: false,
       label: "Call",
-      value: siteConfig.contact.phone,
+      value: business.phone,
       icon: <Phone className="size-5" strokeWidth={1.75} aria-hidden />,
     },
     {
-      href: emailHref("Sunrise Tech Origin Enquiry"),
+      href: links.email("Sunrise Tech Origin Enquiry"),
       external: false,
       label: "Email",
-      value: siteConfig.contact.email,
+      value: business.email,
       icon: <Mail className="size-5" strokeWidth={1.75} aria-hidden />,
     },
   ].filter(Boolean) as { href: string; external: boolean; label: string; value: string; icon: React.ReactNode }[];

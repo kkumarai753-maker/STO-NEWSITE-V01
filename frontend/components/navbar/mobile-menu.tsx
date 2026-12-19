@@ -6,7 +6,9 @@ import { useState } from "react";
 import { Dialog } from "radix-ui";
 import { ArrowUpRight, Mail, Menu, Phone, X } from "lucide-react";
 import { LogoFull } from "@/components/brand/logo";
-import { emailHref, phoneHref, siteConfig } from "@/config/site";
+import { siteConfig } from "@/config/site";
+import { useBusiness } from "@/components/business-context";
+import { contactLinks } from "@/lib/business";
 
 import { serviceCategories } from "@/data/service-categories";
 import { growthPartner } from "@/data/partner-sites";
@@ -54,7 +56,9 @@ const groups = [
 export function MobileMenu({ transparent = false }: { transparent?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const phone = phoneHref();
+  const business = useBusiness();
+  const links = contactLinks(business);
+  const phone = links.phone;
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
@@ -131,11 +135,11 @@ export function MobileMenu({ transparent = false }: { transparent?: boolean }) {
           </nav>
           <div className="mt-auto space-y-3 border-t border-line pt-5 text-sm">
             <a
-              href={emailHref()}
+              href={links.email()}
               className="flex min-h-11 items-center gap-3 break-all text-text-muted"
             >
               <Mail className="size-4 shrink-0 text-primary" aria-hidden />
-              {siteConfig.contact.email}
+              {business.email}
             </a>
             {phone ? (
               <a
@@ -143,7 +147,7 @@ export function MobileMenu({ transparent = false }: { transparent?: boolean }) {
                 className="flex min-h-11 items-center gap-3 text-text-muted"
               >
                 <Phone className="size-4 text-primary" aria-hidden />
-                {siteConfig.contact.phone}
+                {business.phone}
               </a>
             ) : null}
           </div>

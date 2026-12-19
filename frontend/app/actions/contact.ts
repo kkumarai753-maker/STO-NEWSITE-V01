@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { getSetting } from "@/lib/server/content";
 import { siteConfig } from "@/config/site";
 import { FORM_SOURCE_FIELD, readFormSource } from "@/lib/form-sources";
 import { isBackendConfigured, saveContactSubmission } from "@/lib/server/backend";
@@ -72,6 +73,15 @@ export async function submitContact(
       status: "error",
       message: "Please correct the highlighted fields.",
       fieldErrors: parsed.fieldErrors,
+    };
+  }
+
+  // Only the main enquiry form (contact page and home page) follows the admin setting.
+  if ((source === "contact" || source === "home") && !parsed.data.phone && (await getSetting("forms")).phone_required) {
+    return {
+      status: "error",
+      message: "Please correct the highlighted fields.",
+      fieldErrors: { phone: "Please add a phone number so we can call you back." },
     };
   }
 

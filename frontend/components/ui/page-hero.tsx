@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LastUpdated } from "@/components/seo/last-updated";
-import { breadcrumbTrail, getPage } from "@/config/pages";
+import { breadcrumbTrail, getPage, type PageEntry } from "@/config/pages";
 import { cn } from "@/lib/utils";
 import { Horizon } from "./horizon";
 import { Eyebrow } from "./section-heading";
@@ -21,6 +21,7 @@ export function PageHero({
   actions,
   aside,
   path,
+  entry,
   showUpdated = false,
   size = "lg",
   id = "page-title",
@@ -36,6 +37,8 @@ export function PageHero({
   aside?: ReactNode;
   /** The page's path in config/pages.ts; drives the breadcrumb trail. */
   path: string;
+  /** For a page not in config/pages.ts (an article added in the admin panel). */
+  entry?: PageEntry;
   /** Show the page's "Last updated" date under the hero copy. */
   showUpdated?: boolean;
   /** "md" for utility pages (forms, legal) with a smaller title. */
@@ -45,7 +48,7 @@ export function PageHero({
   /** Full-width content under the hero copy, above the horizon. */
   children?: ReactNode;
 }) {
-  const trail = breadcrumbTrail(path);
+  const trail = breadcrumbTrail(path, entry);
 
   return (
     <section
@@ -129,7 +132,7 @@ export function PageHero({
           ) : null}
         </div>
 
-        {showUpdated ? <LastUpdated date={getPage(path).updated} className="mt-8" /> : null}
+        {showUpdated ? <LastUpdated date={(entry ?? getPage(path)).updated} className="mt-8" /> : null}
         {children}
       </div>
     </section>

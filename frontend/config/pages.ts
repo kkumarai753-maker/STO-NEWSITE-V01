@@ -302,20 +302,7 @@ export const pages: PageEntry[] = [
     priority: 0.6,
     changeFrequency: "monthly",
   },
-  ...articles.map(
-    (a): PageEntry => ({
-      path: `/blog/${a.slug}`,
-      title: a.title,
-      description: a.intro,
-      label: a.title,
-      parent: "/blog",
-      updated: "2026-11-02",
-      summary: a.intro,
-      group: "company",
-      priority: 0.6,
-      changeFrequency: "monthly",
-    }),
-  ),
+  ...articles.map((a) => blogArticlePage(a)),
   ...serviceCategories.map(
     (s): PageEntry => ({
       path: `/services/${s.id}`,
@@ -356,14 +343,33 @@ export function getPage(path: string): PageEntry {
 }
 
 /** Home → … → page, following `parent` links. */
+/** A blog article's page entry (built-in articles and those added in the admin panel). */
+export function blogArticlePage(a: { slug: string; title: string; intro: string; published_on?: string | null }): PageEntry {
+  return {
+    path: `/blog/${a.slug}`,
+    title: a.title,
+    description: a.intro,
+    label: a.title,
+    parent: "/blog",
+    updated: a.published_on || "2026-11-02",
+    summary: a.intro,
+    group: "company",
+    priority: 0.6,
+    changeFrequency: "monthly",
+  };
+}
+
+/** `extra`: a page that isn't in the static list (e.g. an article added in the admin panel). */
 export function breadcrumbTrail(
   path: string,
+  extra?: PageEntry,
 ): { name: string; path: string }[] {
+  const find = (p: string) => (extra && p === extra.path ? extra : getPage(p));
   const trail: PageEntry[] = [];
   for (
-    let page: PageEntry | undefined = getPage(path);
+    let page: PageEntry | undefined = find(path);
     page;
-    page = page.parent ? getPage(page.parent) : undefined
+    page = page.parent ? find(page.parent) : undefined
   ) {
     trail.unshift(page);
   }

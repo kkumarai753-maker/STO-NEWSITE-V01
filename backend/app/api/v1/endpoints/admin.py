@@ -84,6 +84,11 @@ def _contact_or_404(db, contact_id: int):
     return contact
 
 
+@router.get("/contacts/{contact_id}", response_model=ContactRead)
+def get_contact(contact_id: int, _: CurrentAdminSession, db: DbSession):
+    return _contact_or_404(db, contact_id)
+
+
 @router.post("/contacts/{contact_id}/status", response_model=ContactRead)
 def set_contact_status(contact_id: int, payload: ContactUpdate, _: CurrentAdminSession, db: DbSession):
     """Move a record through new → contacted → closed (or mark it spam)."""

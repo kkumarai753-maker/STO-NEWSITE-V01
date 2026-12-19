@@ -3,13 +3,14 @@
 import Image from "next/image";
 import { useState } from "react";
 import { ArrowUpRight, Download } from "lucide-react";
-import { galleryItems, galleryKinds, type GalleryKind } from "@/data/gallery";
+import { galleryKinds, type GalleryKind } from "@/data/gallery";
+import type { Entry } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
 type Filter = "All" | GalleryKind;
 
 /** Filterable grid of our website, software and social media templates. */
-export function GalleryGrid() {
+export function GalleryGrid({ items: galleryItems }: { items: Entry<"gallery">[] }) {
   const [filter, setFilter] = useState<Filter>("All");
   const filters: Filter[] = ["All", ...galleryKinds];
   const items = filter === "All" ? galleryItems : galleryItems.filter((i) => i.kind === filter);
@@ -38,15 +39,11 @@ export function GalleryGrid() {
       <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
         {items.map((item) => {
           const square = item.kind === "Social media templates";
-          const link = item.download ?? item.href;
+          const link = item.download || item.href;
           return (
             <li key={`${item.kind}:${item.id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-[#dbe5f5] bg-white">
-              <a
+              <Frame
                 href={link}
-                target="_blank"
-                rel="noopener noreferrer"
-                tabIndex={-1}
-                aria-hidden="true"
                 className={cn("relative block overflow-hidden bg-[#eef3fb]", square ? "aspect-square" : "aspect-[16/10]")}
               >
                 <Image
@@ -56,7 +53,7 @@ export function GalleryGrid() {
                   sizes="(min-width:1024px) 31vw,(min-width:640px) 46vw,92vw"
                   className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
                 />
-              </a>
+              </Frame>
               <div className="flex flex-1 flex-col p-5">
                 <p className="text-xs text-text-muted">{item.caption}</p>
                 <h3 className="mt-1.5 text-base font-semibold leading-snug tracking-tight text-text">{item.title}</h3>
@@ -71,7 +68,7 @@ export function GalleryGrid() {
                       <Download className="size-4" aria-hidden /> Download post
                       <span className="sr-only">: {item.title}</span>
                     </a>
-                  ) : (
+                  ) : item.href ? (
                     <a
                       href={item.href}
                       target="_blank"
@@ -81,7 +78,7 @@ export function GalleryGrid() {
                       {item.login ? "Open the app (sign-in)" : "View live"} <ArrowUpRight className="size-4" aria-hidden />
                       <span className="sr-only">: {item.title} (opens in a new tab)</span>
                     </a>
-                  )}
+                  ) : null}
                 </div>
               </div>
             </li>
@@ -89,5 +86,15 @@ export function GalleryGrid() {
         })}
       </ul>
     </div>
+  );
+}
+
+/** The picture links to the project or download when there is one (hidden from screen readers: the text link below says the same). */
+function Frame({ href, className, children }: { href: string; className: string; children: React.ReactNode }) {
+  if (!href) return <div className={className}>{children}</div>;
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className={className}>
+      {children}
+    </a>
   );
 }

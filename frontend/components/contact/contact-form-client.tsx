@@ -2,7 +2,8 @@
 import { FORM_SOURCE_FIELD, type FormSource } from "@/lib/form-sources";
 import { InternationalPhoneInput } from "@/components/forms/international-phone-input";
 
-import { serviceCategories } from "@/data/service-categories";
+import { builtInSettings } from "@/lib/content/defaults";
+import type { FormSettings } from "@/lib/content/types";
 
 /**
  * Contact form (Client Component): a night card in three short chapters ,
@@ -54,10 +55,9 @@ type Values = Record<ContactField, string>;
 
 const EMPTY: Values = { name: "", email: "", phone: "", message: "" };
 const INITIAL_STATE: ContactFormState = { status: "idle" };
-const REQUIRED = ["name", "email", "message"] as const;
+const BASE_REQUIRED: ContactField[] = ["name", "email", "message"];
 
 /** Category names come from the shared service catalogue. */
-const TOPICS = serviceCategories.map((c) => c.name);
 
 /** What the server receives as `message`: the chosen topics, then the visitor's words. */
 function composeMessage(topics: string[], message: string) {
@@ -95,7 +95,11 @@ function requestedService(search: string) {
 function validateField(
   field: ContactField,
   values: Values,
+  phoneRequired = false,
 ): string | undefined {
+  if (field === "phone" && phoneRequired && !values.phone.trim()) {
+    return "Please add a phone number so we can call you back.";
+  }
   const result = contactSchema.shape[field].safeParse(values[field].trim());
   return result.success ? undefined : result.error.issues[0]?.message;
 }
@@ -103,9 +107,12 @@ function validateField(
 export function ContactFormClient({
   deliveryAvailable,
   source,
+  settings = builtInSettings.forms,
 }: {
   deliveryAvailable: boolean;
   source: FormSource;
+  /** Wording, topics and rules saved in the admin panel (Forms & email alerts). */
+  settings?: FormSettings;
 }) {
   const [draft, setDraft] = useState<Values | null>(null);
   const [state, formAction, pending] = useActionState(
@@ -125,6 +132,9 @@ export function ContactFormClient({
   const successRef = useRef<HTMLHeadingElement>(null);
   const uid = useId();
   const isFeedback = source === "feedback";
+  const phoneRequired = settings.phone_required && (source === "contact" || source === "home");
+  const REQUIRED = phoneRequired ? [...BASE_REQUIRED, "phone" as const] : BASE_REQUIRED;
+  const TOPICS = settings.topics.map((t) => t.label).filter(Boolean);
   const id = (field: string) => `${uid}-${field}`;
 
   // Pre-fill from the URL once it is known. The server snapshot is empty, so
@@ -188,14 +198,14 @@ export function ContactFormClient({
     const next = { ...values, [field]: value };
     setValues(next);
     if (touched[field] || errors[field]) {
-      setErrors((e) => ({ ...e, [field]: validateField(field, next) }));
+      setErrors((e) => ({ ...e, [field]: validateField(field, next, phoneRequired) }));
     }
   };
 
   const blur = (field: ContactField) => {
     setTouched((t) => ({ ...t, [field]: true }));
     if (values[field] !== "" || errors[field]) {
-      setErrors((e) => ({ ...e, [field]: validateField(field, values) }));
+      setErrors((e) => ({ ...e, [field]: validateField(field, values, phoneRequired) }));
     }
   };
 
@@ -211,11 +221,13 @@ export function ContactFormClient({
       contactFields.map((f) => [f, values[f].trim()]),
     ) as Values;
     const result = validateContact(trimmed);
-    if (!result.success) {
+    const phoneError = validateField("phone", trimmed, phoneRequired);
+    if (!result.success || phoneError) {
       event.preventDefault();
-      setErrors(result.fieldErrors);
+      const fieldErrors = { ...(result.success ? {} : result.fieldErrors), ...(phoneError ? { phone: phoneError } : {}) };
+      setErrors(fieldErrors);
       setTouched(Object.fromEntries(contactFields.map((f) => [f, true])));
-      const first = contactFields.find((f) => result.fieldErrors[f]);
+      const first = contactFields.find((f) => fieldErrors[f]);
       if (first) document.getElementById(id(first))?.focus();
       return;
     }
@@ -314,7 +326,9 @@ export function ContactFormClient({
         >
           Message <em>received.</em>
         </h3>
-        <p className="mt-4 max-w-md text-text-muted">{state.message}</p>
+        <p className="mt-4 max-w-md text-text-muted">
+          {!isFeedback && settings.thank_you ? settings.thank_you : state.message}
+        </p>
         <Button
           type="button"
           variant="outline"
@@ -328,7 +342,7 @@ export function ContactFormClient({
   }
 
   const showBanner = state.status === "error" && state.message && !pending;
-  const requiredDone = REQUIRED.filter((f) => !validateField(f, values)).length;
+  const requiredDone = REQUIRED.filter((f) => !validateField(f, values, phoneRequired)).length;
   const progress = requiredDone / REQUIRED.length;
 
   return (
@@ -463,20 +477,21 @@ export function ContactFormClient({
                 onChange={(value) => update("phone", value)}
                 onBlur={() => blur("phone")}
                 error={errors.phone}
+                required={phoneRequired}
               />
             </div>
           </div>
         </Chapter>
 
-        {isFeedback ? null : (
+        {isFeedback || TOPICS.length === 0 ? null : (
           <Chapter
             index="02"
-            title="What can we help with?"
-            note="Pick any that apply"
+            title={settings.contact_heading || "What can we help with?"}
+            note={settings.contact_intro || undefined}
           >
             <div
               role="group"
-              aria-label="What can we help with?"
+              aria-label={settings.contact_heading || "What can we help with?"}
               className="flex flex-wrap gap-2"
             >
               {TOPICS.map((topic) => {
@@ -514,7 +529,7 @@ export function ContactFormClient({
         )}
 
         <Chapter
-          index={isFeedback ? "02" : "03"}
+          index={isFeedback || TOPICS.length === 0 ? "02" : "03"}
           title={isFeedback ? "Your feedback" : "Tell us about it"}
         >
           <LineField
@@ -522,7 +537,7 @@ export function ContactFormClient({
             label={
               isFeedback
                 ? "What worked, what didn't, or what we could do better"
-                : "Your idea, goal or problem"
+                : settings.message_label || "Your idea, goal or problem"
             }
             required
             error={errors.message}
@@ -573,7 +588,7 @@ export function ContactFormClient({
             </>
           ) : (
             <>
-              {isFeedback ? "Send feedback" : "Send Enquiry"}
+              {isFeedback ? "Send feedback" : settings.submit_label || "Send Enquiry"}
               <ButtonArrow />
             </>
           )}

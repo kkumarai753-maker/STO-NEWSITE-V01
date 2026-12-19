@@ -1,6 +1,7 @@
 import { Mail, Phone } from "lucide-react";
 import { HeroSlides } from "./hero-slides";
-import { emailHref, phoneHref, siteConfig, whatsappHref } from "@/config/site";
+import { contactLinks } from "@/lib/business";
+import { getSetting } from "@/lib/server/content";
 
 /**
  * Home hero (Server Component): five team photos, each with its own
@@ -9,12 +10,14 @@ import { emailHref, phoneHref, siteConfig, whatsappHref } from "@/config/site";
  * (off for reduced motion). The h1 is
  * static text and the first photo is preloaded, so both paint immediately (LCP).
  */
-export function Hero() {
-  const whatsapp = whatsappHref(
+export async function Hero() {
+  const [business, hero] = await Promise.all([getSetting("business"), getSetting("hero")]);
+  const links = contactLinks(business);
+  const whatsapp = links.whatsapp(
     "Hi Sunrise Tech Origin, I'd like to talk about a project.",
   );
-  const phone = phoneHref();
-  const { email, hours, location } = siteConfig.contact;
+  const phone = links.phone;
+  const { email, hours, location } = business;
   const [days, time] = hours.split(" · ");
 
   return (
@@ -23,7 +26,7 @@ export function Hero() {
       className="home-hero relative isolate overflow-hidden bg-[#0b1533] text-white"
     >
       <div className="container-page flex flex-col pt-[calc(var(--nav-height)+10rem)] pb-28 sm:pt-[calc(var(--nav-height)+18rem)] lg:min-h-[min(56rem,100svh)] lg:pt-[calc(var(--nav-height)+clamp(2.5rem,1.5rem+4vw,6rem))] lg:pb-[clamp(2.5rem,2rem+2vw,4rem)]">
-        <HeroSlides />
+        <HeroSlides slides={hero.slides} seconds={hero.seconds} />
 
         <div className="mt-auto flex flex-col gap-4 pt-10 lg:gap-8 lg:pt-14 lg:flex-row lg:items-end lg:justify-between">
           <dl className="grid gap-3 sm:grid-cols-2 text-sm text-[#c9d3ea] lg:flex lg:flex-wrap lg:gap-x-11 lg:gap-y-5">
@@ -44,7 +47,7 @@ export function Hero() {
                       rel={whatsapp ? "noopener noreferrer" : undefined}
                       className="text-base font-semibold text-white hover:underline lg:text-xl"
                     >
-                      {siteConfig.contact.phone}
+                      {business.phone}
                     </a>
                   </dd>
                 </div>
@@ -61,7 +64,7 @@ export function Hero() {
                 <dt className="text-xs lg:text-sm">Email</dt>
                 <dd className="mt-0.5 lg:mt-1">
                   <a
-                    href={emailHref("Project enquiry")}
+                    href={links.email("Project enquiry")}
                     className="text-base font-semibold break-all text-white hover:underline lg:text-xl"
                   >
                     {email}

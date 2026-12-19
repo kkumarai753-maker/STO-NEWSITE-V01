@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { articles } from "@/data/blog";
+import { getCollection } from "@/lib/server/content";
 import { PageHero } from "@/components/ui/page-hero";
 import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata("/blog");
-export default function BlogPage() {
+export default async function BlogPage() {
+  const articles = await getCollection("blog");
   return (
     <>
       <PageHero

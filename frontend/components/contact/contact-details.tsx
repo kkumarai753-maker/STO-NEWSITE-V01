@@ -1,6 +1,7 @@
 import { Clock, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { emailHref, phoneHref, siteConfig, whatsappHref } from "@/config/site";
+import { contactLinks } from "@/lib/business";
+import { getSetting } from "@/lib/server/content";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { cn } from "@/lib/utils";
 
@@ -10,24 +11,26 @@ import { cn } from "@/lib/utils";
  */
 type Channel = "email" | "phone" | "whatsapp" | "location" | "hours";
 
-export function ContactDetails({ className, only }: { className?: string; only?: Channel[] }) {
+export async function ContactDetails({ className, only }: { className?: string; only?: Channel[] }) {
+  const business = await getSetting("business");
+  const links = contactLinks(business);
   const show = (c: Channel) => !only || only.includes(c);
-  const whatsapp = show("whatsapp") ? whatsappHref() : null;
-  const phone = show("phone") ? phoneHref() : null;
+  const whatsapp = show("whatsapp") ? links.whatsapp() : null;
+  const phone = show("phone") ? links.phone : null;
 
   return (
     <dl className={cn("glass-card rounded-3xl px-6 py-2 sm:px-7", className)} data-reveal="">
       {show("email") ? (
         <Row icon={Mail} label="Email">
-          <a href={emailHref("Project enquiry")} className="break-all text-text underline decoration-line-strong underline-offset-[0.25em] transition-colors hover:decoration-text">
-            {siteConfig.contact.email}
+          <a href={links.email("Project enquiry")} className="break-all text-text underline decoration-line-strong underline-offset-[0.25em] transition-colors hover:decoration-text">
+            {business.email}
           </a>
         </Row>
       ) : null}
       {phone ? (
         <Row icon={Phone} label="Phone">
           <a href={phone} className="text-text numeric underline decoration-line-strong underline-offset-[0.25em] transition-colors hover:decoration-text">
-            {siteConfig.contact.phone}
+            {business.phone}
           </a>
         </Row>
       ) : null}
@@ -45,12 +48,12 @@ export function ContactDetails({ className, only }: { className?: string; only?:
       ) : null}
       {show("location") ? (
         <Row icon={MapPin} label="Location">
-          {siteConfig.contact.location}
+          {business.location}
         </Row>
       ) : null}
       {show("hours") ? (
         <Row icon={Clock} label="Hours">
-          {siteConfig.contact.hours}
+          {business.hours}
         </Row>
       ) : null}
     </dl>

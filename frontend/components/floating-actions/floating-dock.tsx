@@ -13,7 +13,8 @@ import dynamic from "next/dynamic";
 import { AssistantMascot } from "@/components/chatbot/assistant-mascot";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUp, Mail, Phone } from "lucide-react";
-import { emailHref, phoneHref, whatsappHref } from "@/config/site";
+import { useBusiness } from "@/components/business-context";
+import { contactLinks } from "@/lib/business";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { cn } from "@/lib/utils";
 
@@ -30,9 +31,10 @@ export function FloatingDock() {
   const [tucked, setTucked] = useState(false);
   const chatButtonRef = useRef<HTMLButtonElement>(null);
 
-  const whatsapp = whatsappHref();
-  const phone = phoneHref();
-  const email = emailHref("Project enquiry");
+  const links = contactLinks(useBusiness());
+  const whatsapp = links.whatsapp();
+  const phone = links.phone;
+  const email = links.email("Project enquiry");
 
   useEffect(() => {
     let frame = 0;

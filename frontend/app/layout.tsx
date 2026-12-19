@@ -12,6 +12,8 @@ import { Navbar } from "@/components/navbar/navbar";
 import { InlineScript } from "@/components/providers/inline-script";
 import { SiteChrome } from "@/components/providers/site-chrome";
 import { JsonLd } from "@/components/seo/json-ld";
+import { BusinessProvider } from "@/components/business-context";
+import { getSetting } from "@/lib/server/content";
 import { localBusinessJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
@@ -85,7 +87,8 @@ const JS_FLAG = "document.documentElement.classList.add('js')";
 const STRIP_EXTENSION_ATTRS = `(function(){var a="fdprocessedid";function s(r){if(r.nodeType!==1)return;if(r.hasAttribute(a))r.removeAttribute(a);var l=r.querySelectorAll("["+a+"]");for(var i=0;i<l.length;i++)l[i].removeAttribute(a)}var o=new MutationObserver(function(m){for(var i=0;i<m.length;i++){var x=m[i];if(x.type==="attributes")x.target.removeAttribute(a);else for(var j=0;j<x.addedNodes.length;j++)s(x.addedNodes[j])}});o.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:[a]});addEventListener("load",function(){setTimeout(function(){o.disconnect()},5000)})})()`;
 const stripExtensionAttrs = process.env.NODE_ENV !== "production";
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const business = await getSetting("business");
   return (
     <html
       lang="en"
@@ -102,25 +105,27 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {showDesignLab ? <InlineScript html={INIT_SCRIPT} /> : null}
       </head>
       <body>
-        <BackgroundFX />
-        <JsonLd graph={[organizationJsonLd(), localBusinessJsonLd(), websiteJsonLd()]} />
-        <SiteChrome>
-          <Navbar />
-        </SiteChrome>
-        <main id="main" tabIndex={-1} className="outline-none">
-          {children}
-        </main>
-        <SiteChrome>
-          <Footer />
-          <FloatingDock />
-        </SiteChrome>
-        <PageEffects />
-        {analyticsEnabled ? <Analytics /> : null}
-        {showDesignLab ? (
+        <BusinessProvider value={business}>
+          <BackgroundFX />
+          <JsonLd graph={[organizationJsonLd(business), localBusinessJsonLd(business), websiteJsonLd()]} />
           <SiteChrome>
-            <DesignLabLoader />
+            <Navbar />
           </SiteChrome>
-        ) : null}
+          <main id="main" tabIndex={-1} className="outline-none">
+            {children}
+          </main>
+          <SiteChrome>
+            <Footer />
+            <FloatingDock />
+          </SiteChrome>
+          <PageEffects />
+          {analyticsEnabled ? <Analytics /> : null}
+          {showDesignLab ? (
+            <SiteChrome>
+              <DesignLabLoader />
+            </SiteChrome>
+          ) : null}
+        </BusinessProvider>
       </body>
     </html>
   );

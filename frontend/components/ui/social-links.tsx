@@ -1,22 +1,24 @@
 import { Globe, Mail } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { getSetting } from "@/lib/server/content";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { cn } from "@/lib/utils";
 
 /** Official brand/contact destinations, with crisp icons and keyboard labels. */
-export function SocialLinks({
+export async function SocialLinks({
   size = "md",
   className,
 }: {
   size?: "sm" | "md";
   className?: string;
 }) {
+  const { socials } = await getSetting("business");
   return (
     <ul
       aria-label="Sunrise social profiles and contact links"
       className={cn("flex flex-wrap items-center gap-2", className)}
     >
-      {siteConfig.socials
+      {socials
         .filter((social) => social.href)
         .map((social) => {
           const email = social.icon === "email";

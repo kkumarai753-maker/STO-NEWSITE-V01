@@ -104,6 +104,7 @@ def test_notes_export_and_reply_needs_email(admin_client):
     note = admin_client.post(f"{API}/admin/contacts/{contact['id']}/notes", json={"body": "Called back"})
     assert note.status_code == 201 and note.json()["author"] == "Ada Admin"
     assert len(admin_client.get(f"{API}/admin/contacts/{contact['id']}/notes").json()) == 1
+    assert admin_client.get(f"{API}/admin/contacts/{contact['id']}").json()["email"] == contact["email"]
 
     reply = admin_client.post(f"{API}/admin/contacts/{contact['id']}/reply", json={"subject": "Hi", "body": "Thanks"})
     assert reply.status_code == 503  # email not set up in tests

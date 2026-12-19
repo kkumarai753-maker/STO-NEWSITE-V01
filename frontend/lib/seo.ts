@@ -9,7 +9,7 @@ import type {
   WebPage,
   WebSite,
 } from "schema-dts";
-import { breadcrumbTrail, getPage } from "@/config/pages";
+import { breadcrumbTrail, getPage, type PageEntry } from "@/config/pages";
 import { absoluteUrl, siteConfig } from "@/config/site";
 import type { FaqItem } from "@/data/faq";
 import type { ServicePage } from "@/data/service-pages";
@@ -34,8 +34,11 @@ const DEFAULT_OG_IMAGE = {
  * default social card is set explicitly unless the route has its own
  * opengraph-image file (`ownImage`).
  */
-export function pageMetadata(path: string, { ownImage = false }: { ownImage?: boolean } = {}): Metadata {
-  const page = getPage(path);
+export function pageMetadata(
+  path: string,
+  { ownImage = false, entry }: { ownImage?: boolean; entry?: PageEntry } = {},
+): Metadata {
+  const page = entry ?? getPage(path);
   const fullTitle = page.absoluteTitle ? page.title : `${page.title} | ${siteConfig.name}`;
   const images = ownImage ? undefined : [DEFAULT_OG_IMAGE];
   return {
@@ -72,7 +75,7 @@ export const WEBSITE_ID = `${siteConfig.url}/#website`;
 const pageUrl = (path: string) => (path === "/" ? siteConfig.url : absoluteUrl(path));
 const webPageId = (path: string) => `${pageUrl(path)}#webpage`;
 
-export function organizationJsonLd(): Organization {
+export function organizationJsonLd(contact: { email: string; phone: string } = siteConfig.contact): Organization {
   const logo = absoluteUrl(siteConfig.logo.path);
   return {
     "@type": "Organization",
@@ -82,8 +85,8 @@ export function organizationJsonLd(): Organization {
     description: siteConfig.description,
     logo: { "@type": "ImageObject", url: logo, width: `${siteConfig.logo.width}`, height: `${siteConfig.logo.height}` },
     image: logo,
-    email: siteConfig.contact.email,
-    telephone: siteConfig.contact.phone,
+    email: contact.email,
+    telephone: contact.phone,
     address: {
       "@type": "PostalAddress",
       addressLocality: siteConfig.address.locality,
@@ -94,8 +97,8 @@ export function organizationJsonLd(): Organization {
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "sales",
-      email: siteConfig.contact.email,
-      telephone: siteConfig.contact.phone,
+      email: contact.email,
+      telephone: contact.phone,
       areaServed: siteConfig.address.country,
       availableLanguage: ["English"],
     },
@@ -123,7 +126,7 @@ export function organizationJsonLd(): Organization {
  * "IT / website company in Nagpur". Uses only published details: locality,
  * phone, email and opening hours shown in the footer.
  */
-export function localBusinessJsonLd(): ProfessionalService {
+export function localBusinessJsonLd(contact: { email: string; phone: string } = siteConfig.contact): ProfessionalService {
   const logo = absoluteUrl(siteConfig.logo.path);
   return {
     "@type": "ProfessionalService",
@@ -133,8 +136,8 @@ export function localBusinessJsonLd(): ProfessionalService {
     description: siteConfig.description,
     image: logo,
     logo,
-    telephone: siteConfig.contact.phone,
-    email: siteConfig.contact.email,
+    telephone: contact.phone,
+    email: contact.email,
     parentOrganization: { "@id": ORGANIZATION_ID },
     address: {
       "@type": "PostalAddress",

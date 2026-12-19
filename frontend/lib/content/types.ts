@@ -1,0 +1,107 @@
+/**
+ * Shapes of the website content edited in the admin panel. They mirror the
+ * backend schemas (backend/app/schemas/content.py), which validate every save.
+ * Safe on server and client.
+ */
+
+export type SocialIcon =
+  | "instagram"
+  | "facebook"
+  | "linkedin"
+  | "x"
+  | "threads"
+  | "whatsapp"
+  | "youtube"
+  | "website"
+  | "email";
+
+export type BusinessInfo = {
+  email: string;
+  phone: string;
+  whatsapp_number: string;
+  whatsapp_message: string;
+  location: string;
+  hours: string;
+  socials: { label: string; icon: SocialIcon; href: string }[];
+};
+
+export type HeroSlide = {
+  image: string;
+  focus_mobile: string;
+  focus_desktop: string;
+  label: string;
+  title: string;
+  description: string;
+  button: string;
+  href: string;
+};
+
+export type HeroSettings = { slides: HeroSlide[]; seconds: number };
+
+export type FormSettings = {
+  topics: { label: string }[];
+  contact_heading: string;
+  contact_intro: string;
+  message_label: string;
+  message_placeholder: string;
+  submit_label: string;
+  thank_you: string;
+  phone_required: boolean;
+};
+
+export type FormSource = "contact" | "home" | "proposal" | "callback" | "feedback" | "website";
+
+export type NotificationSettings = { enabled: boolean; recipient: string; forms: FormSource[] };
+
+export type Settings = {
+  business: BusinessInfo;
+  hero: HeroSettings;
+  forms: FormSettings;
+  notifications: NotificationSettings;
+};
+export type SettingKey = keyof Settings;
+
+export type GalleryKind = "Website templates" | "Software templates" | "Social media templates";
+
+export type GalleryDoc = {
+  kind: GalleryKind;
+  title: string;
+  caption: string;
+  image: string;
+  alt: string;
+  href: string;
+  download: string;
+  login: boolean;
+};
+
+export type BlogDoc = {
+  slug: string;
+  category: string;
+  title: string;
+  intro: string;
+  cover: string;
+  published_on: string | null;
+  sections: { title: string; body: string }[];
+};
+
+export type FaqTopic = "services" | "ai" | "payments" | "process" | "ownership" | "working";
+
+export type FaqDoc = {
+  topic: FaqTopic;
+  question: string;
+  answer: string;
+  links: { label: string; href: string }[];
+};
+
+export type TestimonialDoc = { quote: string; name: string; role: string; company: string; photo: string };
+
+export type Collections = {
+  gallery: GalleryDoc;
+  blog: BlogDoc;
+  faq: FaqDoc;
+  testimonials: TestimonialDoc;
+};
+export type CollectionKey = keyof Collections;
+
+/** A collection entry as the website reads it (id from the database, or a built-in id). */
+export type Entry<K extends CollectionKey> = Collections[K] & { id: string };

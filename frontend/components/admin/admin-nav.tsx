@@ -1,7 +1,7 @@
 "use client";
 
 /** Admin section links. Why client: highlights the current page. */
-import { LayoutDashboard, Inbox, Briefcase } from "lucide-react";
+import { Briefcase, Images, Inbox, LayoutDashboard, MailCheck, PanelsTopLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { adminNav } from "@/lib/admin";
@@ -11,6 +11,9 @@ const icons = {
   "/admin": LayoutDashboard,
   "/admin/records": Inbox,
   "/admin/recruitment": Briefcase,
+  "/admin/content": PanelsTopLeft,
+  "/admin/media": Images,
+  "/admin/forms": MailCheck,
 } as const;
 
 /**

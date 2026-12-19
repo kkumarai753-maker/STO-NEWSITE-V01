@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { footerNav, legalNav } from "@/config/navigation";
-import { emailHref, phoneHref, siteConfig, whatsappHref } from "@/config/site";
+import { siteConfig } from "@/config/site";
+import { contactLinks } from "@/lib/business";
+import { getSetting } from "@/lib/server/content";
 import { LogoFull } from "@/components/brand/logo";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { Button, ButtonArrow } from "@/components/ui/button";
@@ -16,9 +18,11 @@ const FORM_PAGES = ["/", "/contact", "/inquiry", "/register", "/feedback"];
  * closing statement, then the logo and tagline, directory, contact details,
  * social icons and legal links.
  */
-export function Footer() {
-  const whatsapp = whatsappHref();
-  const phone = phoneHref();
+export async function Footer() {
+  const business = await getSetting("business");
+  const links = contactLinks(business);
+  const whatsapp = links.whatsapp();
+  const phone = links.phone;
   const year = new Date().getFullYear();
 
   return (
@@ -104,16 +108,16 @@ export function Footer() {
             <h2 className="font-sans label-mono text-subtle">Contact</h2>
             <ul className="mt-5 space-y-4 text-[0.9375rem]">
               <li>
-                <a href={emailHref()} className="group inline-flex items-start gap-3 break-all text-text-muted transition-colors hover:text-brand">
+                <a href={links.email()} className="group inline-flex items-start gap-3 break-all text-text-muted transition-colors hover:text-brand">
                   <Mail className="mt-1 size-4 shrink-0 text-accent" aria-hidden />
-                  {siteConfig.contact.email}
+                  {business.email}
                 </a>
               </li>
               {phone ? (
                 <li>
                   <a href={phone} className="inline-flex items-start gap-3 text-text-muted transition-colors hover:text-brand">
                     <Phone className="mt-1 size-4 shrink-0 text-accent" aria-hidden />
-                    <span className="numeric">{siteConfig.contact.phone}</span>
+                    <span className="numeric">{business.phone}</span>
                   </a>
                 </li>
               ) : null}
@@ -133,11 +137,11 @@ export function Footer() {
               ) : null}
               <li className="flex items-start gap-3 text-text-muted">
                 <MapPin className="mt-1 size-4 shrink-0 text-accent" aria-hidden />
-                <span>{siteConfig.contact.location}</span>
+                <span>{business.location}</span>
               </li>
               <li className="flex items-start gap-3 text-text-muted">
                 <Clock className="mt-1 size-4 shrink-0 text-accent" aria-hidden />
-                <span>{siteConfig.contact.hours}</span>
+                <span>{business.hours}</span>
               </li>
             </ul>
           </div>

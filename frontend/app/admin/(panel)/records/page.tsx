@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { RecordActions } from "@/components/admin/record-actions";
 import { RecordsFilters } from "@/components/admin/records-filters";
 import { FORM_SOURCES, formSourceLabels } from "@/lib/form-sources";
@@ -47,6 +47,17 @@ function readFilters(params: Record<string, string | string[] | undefined>): Fil
   };
 }
 
+/** The same filters for the CSV export (all pages). */
+function exportQuery(filters: Filters) {
+  const qs = new URLSearchParams();
+  if (filters.q) qs.set("q", filters.q);
+  if (filters.form) qs.set("source", filters.form);
+  if (filters.status) qs.set("status", filters.status);
+  if (filters.period) qs.set("period", filters.period);
+  const s = qs.toString();
+  return s ? `?${s}` : "";
+}
+
 /** URL for these filters with some values changed (defaults are left out). */
 function hrefFor(filters: Filters, changes: Partial<Filters>) {
   return recordsHref({ ...filters, ...changes });
@@ -84,7 +95,16 @@ export default async function AdminRecordsPage({ searchParams }: PageProps<"/adm
         eyebrow="Records"
         title={filters.form === "feedback" ? "Client feedback" : "Enquiries & feedback"}
         description="Everything sent through the website's forms, newest first. Change a status as you follow up."
-        actions={<RefreshButton />}
+        actions={
+          <>
+            <Button asChild variant="outline" size="sm">
+              <a href={`/admin/records/export${exportQuery(filters)}`} download>
+                <Download className="size-4" aria-hidden /> Export to Excel
+              </a>
+            </Button>
+            <RefreshButton />
+          </>
+        }
       />
 
       <FormTabs filters={filters} />
@@ -224,8 +244,13 @@ function RecordsTable({ items, tz }: { items: Contact[]; tz: string }) {
             <tr key={c.id} className="align-top transition-colors hover:bg-tint/2">
               <td className="px-5 py-4 text-sm text-subtle tabular-nums">{c.id}</td>
               <td className="px-3 py-4">
-                <p className="text-sm font-medium text-text">{c.name}</p>
+                <Link href={`/admin/records/${c.id}`} className="text-sm font-medium text-text hover:underline">
+                  {c.name}
+                </Link>
                 <p className="mt-0.5 text-xs text-subtle">{formSourceLabels[c.source] ?? c.source}</p>
+                <Link href={`/admin/records/${c.id}`} className="mt-1 inline-block text-xs text-brand hover:underline">
+                  Open · notes &amp; reply
+                </Link>
               </td>
               <td className="max-w-56 px-3 py-4">
                 <Contactable c={c} />
@@ -254,7 +279,9 @@ function RecordsCards({ items, tz }: { items: Contact[]; tz: string }) {
         <li key={c.id} className="flex flex-col gap-3 p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-medium text-text">{c.name}</p>
+              <Link href={`/admin/records/${c.id}`} className="text-sm font-medium text-text hover:underline">
+                {c.name}
+              </Link>
               <p className="mt-0.5 text-xs text-subtle">
                 #{c.id} · {formSourceLabels[c.source] ?? c.source} · <time dateTime={c.created_at}>{formatDateTime(c.created_at, tz)}</time>
               </p>

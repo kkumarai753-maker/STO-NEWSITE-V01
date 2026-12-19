@@ -10,6 +10,9 @@ export const adminNav = [
   { label: "Dashboard", href: "/admin" },
   { label: "Enquiries & feedback", href: "/admin/records" },
   { label: "Recruitment", href: "/admin/recruitment" },
+  { label: "Website content", href: "/admin/content" },
+  { label: "Media library", href: "/admin/media" },
+  { label: "Forms & email alerts", href: "/admin/forms" },
 ] as const;
 
 export const statusLabels = {

@@ -3,14 +3,19 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonArrow } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { homeFaqs } from "@/data/faq";
+import { builtInCollections } from "@/lib/content/defaults";
+import { getCollection } from "@/lib/server/content";
 import { faqJsonLd } from "@/lib/seo";
 import { FaqList } from "./faq-list";
 
 /** Home FAQ (Server Component): pinned heading on the left, answers on the right. */
-export function FaqSection() {
+export async function FaqSection() {
+  const all = await getCollection("faq");
+  // Built-in: the chosen eight. Edited in the admin: the first eight in the admin's order.
+  const faqs = all === builtInCollections.faq ? homeFaqs : all.slice(0, 8);
   return (
     <section id="faq" aria-labelledby="faq-title" className="section-y section-white relative">
-      <JsonLd graph={[faqJsonLd(homeFaqs, "/")]} />
+      <JsonLd graph={[faqJsonLd(faqs, "/")]} />
       <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-[calc(var(--nav-height)+3rem)]">
@@ -36,7 +41,7 @@ export function FaqSection() {
         </div>
 
         <div className="lg:col-span-8" data-reveal="">
-          <FaqList items={homeFaqs} name="home-faq" />
+          <FaqList items={faqs} name="home-faq" />
         </div>
       </div>
     </section>

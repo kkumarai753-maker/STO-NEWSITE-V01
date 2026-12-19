@@ -81,6 +81,7 @@ export async function adminRequest<T>(
 ): Promise<ApiResult<T>> {
   const baseUrl = process.env.BACKEND_API_URL?.replace(/\/$/, "");
   if (!baseUrl) return { ok: false, reason: "unavailable", message: "BACKEND_API_URL is not set." };
+  const isForm = body instanceof FormData;
 
   try {
     const res = await fetch(`${baseUrl}/api/v1/admin${path}`, {
@@ -88,9 +89,9 @@ export async function adminRequest<T>(
       headers: {
         "X-API-Key": process.env.BACKEND_API_KEY ?? "",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(body !== undefined && !isForm ? { "Content-Type": "application/json" } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       cache: "no-store",
       // Long enough for a sleeping backend host (e.g. Render free tier) to wake up.
       // Must stay below maxDuration in app/admin/layout.tsx.
@@ -103,7 +104,7 @@ export async function adminRequest<T>(
     const message = errorMessage(json);
     // A 401 with a token is an expired session; without one (login) it's bad credentials.
     if (res.status === 401 && token) return { ok: false, reason: "unauthorized", status: 401, message };
-    if (res.status === 400 || res.status === 401 || res.status === 422) {
+    if ([400, 401, 404, 409, 413, 415, 422].includes(res.status)) {
       return { ok: false, reason: "invalid", status: res.status, message };
     }
     console.error("[admin] Backend responded with", res.status, message ?? "");
@@ -113,3 +114,43 @@ export async function adminRequest<T>(
     return { ok: false, reason: "unavailable" };
   }
 }
+
+/** A raw admin response (CSV download). Returns null when the backend can't be reached. */
+export async function adminFetchRaw(path: string, token: string): Promise<Response | null> {
+  const baseUrl = process.env.BACKEND_API_URL?.replace(/\/$/, "");
+  if (!baseUrl) return null;
+  try {
+    return await fetch(`${baseUrl}/api/v1/admin${path}`, {
+      headers: { "X-API-Key": process.env.BACKEND_API_KEY ?? "", Authorization: `Bearer ${token}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(50_000),
+    });
+  } catch (error) {
+    console.error("[admin] Backend error:", error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
+// ---- Website content ----------------------------------------------------------------
+
+export type SettingRead = { key: string; value: Record<string, unknown> | null; updated_at: string | null };
+export type ContentItem = {
+  id: string;
+  collection: string;
+  position: number;
+  published: boolean;
+  data: Record<string, unknown>;
+  updated_at: string;
+};
+export type MediaAsset = {
+  id: string;
+  filename: string;
+  content_type: string;
+  size: number;
+  alt: string;
+  created_at: string;
+  url: string;
+};
+export type MediaList = { items: MediaAsset[]; total: number; limit: number; offset: number };
+export type ContactNote = { id: number; kind: "note" | "reply"; subject: string; body: string; author: string; created_at: string };
+export type EmailStatus = { configured: boolean; sender: string };

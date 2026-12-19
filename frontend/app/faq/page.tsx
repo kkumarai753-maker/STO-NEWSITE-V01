@@ -5,7 +5,8 @@ import { BrandIcon } from "@/components/ui/brand-icon";
 import { Button, ButtonArrow } from "@/components/ui/button";
 import { PageHero } from "@/components/ui/page-hero";
 import { whatsappHref } from "@/config/site";
-import { faqs, faqTopics } from "@/data/faq";
+import { faqTopics } from "@/data/faq";
+import { getCollection } from "@/lib/server/content";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata("/faq");
@@ -14,7 +15,8 @@ export const metadata = pageMetadata("/faq");
  * FAQ hub (Server Component). Every question from data/faq.ts, grouped by
  * topic; all answers are in the HTML and mirrored in the FAQPage markup.
  */
-export default function FaqPage() {
+export default async function FaqPage() {
+  const faqs = await getCollection("faq");
   const whatsapp = whatsappHref("Hi, I have a question about Sunrise Tech Origin.");
   const groups = faqTopics
     .map((topic) => ({ ...topic, items: faqs.filter((f) => f.topic === topic.id) }))

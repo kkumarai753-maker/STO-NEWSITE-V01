@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GalleryGrid } from "@/components/gallery/gallery-grid";
+import { getCollection } from "@/lib/server/content";
 import { PageSchema } from "@/components/seo/json-ld";
 import { Button, ButtonArrow } from "@/components/ui/button";
 import { PageHero } from "@/components/ui/page-hero";
@@ -11,7 +12,7 @@ export const metadata = pageMetadata("/gallery");
  * Gallery (Server Component shell). Website and software templates from our
  * live projects, plus original social media posts designed for the brand.
  */
-export default function GalleryPage() {
+export default async function GalleryPage() {
   return (
     <>
       <PageSchema path="/gallery" />
@@ -31,7 +32,7 @@ export default function GalleryPage() {
       />
       <section aria-label="Gallery" className="py-12 sm:py-16">
         <div className="container-page">
-          <GalleryGrid />
+          <GalleryGrid items={await getCollection("gallery")} />
           <p className="mt-10 max-w-2xl text-xs leading-relaxed text-text-subtle">
             Everything here is our own work. Software screenshots use sample data, never client data. Concept demos show what we can build for a business like yours.
           </p>
