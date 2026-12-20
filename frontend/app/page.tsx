@@ -1,7 +1,7 @@
 import { Hero } from "@/components/hero/hero";
 import { CallbackSection } from "@/components/callback/callback-section";
 import { TemplateGallery } from "@/components/templates/template-gallery";
-import { CategorySections } from "@/components/services/category-sections";
+import { HomeServices } from "@/components/home/home-services";
 import { PartnershipSection } from "@/components/home/partnership-section";
 import { FaqSection } from "@/components/faq/faq-section";
 import { ContactSection } from "@/components/contact/contact-section";
@@ -14,7 +14,7 @@ export default function HomePage() {
     <>
       <PageSchema path="/" />
       <Hero />
-      <CategorySections />
+      <HomeServices />
       <TemplateGallery />
       <CallbackSection />
       <PartnershipSection />

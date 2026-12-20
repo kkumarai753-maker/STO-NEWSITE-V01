@@ -34,6 +34,27 @@ def test_settings_are_validated_saved_and_public(admin_client):
     assert admin_client.get(f"{API}/content/settings/business").json()["value"] is None
 
 
+def test_home_services_section_is_validated(admin_client):
+    category = {"title": "Websites", "items": [{"name": "Business website", "icon": "building", "href": "/services"}]}
+    doc = {
+        "title": "Your goals.",
+        "website": category,
+        "software": category,
+        "ai": category,
+        "marketing": {**category, "photo": "/images/home/team.jpg"},
+    }
+    res = admin_client.post(f"{API}/admin/settings/home_services", json=doc)
+    assert res.status_code == 200, res.text
+    assert admin_client.get(f"{API}/content/settings/home_services").json()["value"]["partner"]["show"] is True
+
+    bad_icon = {**doc, "ai": {"title": "AI", "items": [{"name": "Bot", "icon": "rocket"}]}}
+    assert admin_client.post(f"{API}/admin/settings/home_services", json=bad_icon).status_code == 422
+    bad_link = {**doc, "software": {**category, "href": "javascript:alert(1)"}}
+    assert admin_client.post(f"{API}/admin/settings/home_services", json=bad_link).status_code == 422
+    bad_photo = {**doc, "marketing": {**category, "photo_2": "https://evil.example/x.jpg"}}
+    assert admin_client.post(f"{API}/admin/settings/home_services", json=bad_photo).status_code == 422
+
+
 def test_links_cannot_run_scripts(admin_client):
     slide = {"image": "/banners/a.webp", "title": "Hi", "href": "javascript:alert(1)"}
     res = admin_client.post(f"{API}/admin/settings/hero", json={"slides": [slide]})

@@ -18,6 +18,11 @@ export type FieldSpec =
   | (Base & { type: "image" })
   | (Base & { type: "focus" })
   | (Base & {
+      /** A box of fields saved as one nested object (e.g. one service category). */
+      type: "group";
+      fields: FieldSpec[];
+    })
+  | (Base & {
       type: "list";
       fields: FieldSpec[];
       itemLabel: string;
@@ -69,6 +74,55 @@ export const faqTopicOptions = [
 ];
 
 const linkHint = "A page on this site like /contact, or a full https:// address.";
+
+const serviceIconOptions = [
+  { value: "building", label: "Building (business)" },
+  { value: "cart", label: "Cart (shop)" },
+  { value: "image", label: "Picture (portfolio)" },
+  { value: "calendar", label: "Calendar (booking)" },
+  { value: "graduation", label: "Graduation cap (courses)" },
+  { value: "home", label: "House (real estate)" },
+  { value: "users", label: "People (CRM)" },
+  { value: "layers", label: "Layers (ERP)" },
+  { value: "badge", label: "ID card (HR)" },
+  { value: "receipt", label: "Receipt (billing)" },
+  { value: "box", label: "Box (inventory)" },
+  { value: "monitor", label: "Screen (portal)" },
+  { value: "message", label: "Chat bubble" },
+  { value: "workflow", label: "Workflow" },
+  { value: "plug", label: "Plug (integration)" },
+  { value: "cpu", label: "Chip (AI)" },
+  { value: "sparkles", label: "Sparkle (brand)" },
+  { value: "video", label: "Video (reels)" },
+  { value: "megaphone", label: "Megaphone (ads)" },
+  { value: "trending", label: "Growth chart" },
+];
+
+const serviceCardFields: FieldSpec[] = [
+  { name: "name", label: "Name", type: "text", required: true },
+  { name: "icon", label: "Icon", type: "select", options: serviceIconOptions },
+  { name: "text", label: "One line", type: "text", wide: true },
+  { name: "href", label: "Live demo link", type: "url", wide: true, hint: "Optional. Shows a “Live demo” link on the card." },
+];
+
+function categoryFields(opts: { photo?: string; photo2?: string; badge?: boolean; caption?: boolean; maxCards: number }): FieldSpec[] {
+  const fields: FieldSpec[] = [
+    { name: "label", label: "Small label", type: "text", placeholder: "e.g. 01 · 6 website types" },
+    { name: "title", label: "Heading", type: "text", required: true },
+    { name: "intro", label: "Short text", type: "textarea", rows: 2, wide: true },
+  ];
+  if (opts.photo) fields.push({ name: "photo", label: opts.photo, type: "image", wide: true });
+  if (opts.photo2) fields.push({ name: "photo_2", label: opts.photo2, type: "image", wide: true });
+  if (opts.photo && !opts.photo2) fields.push({ name: "focus", label: "Photo focus", type: "focus" });
+  if (opts.badge) fields.push({ name: "badge", label: "Price tag on the photo", type: "text", placeholder: "From ₹6,999" });
+  if (opts.caption) fields.push({ name: "caption", label: "Text on the photo", type: "text", wide: true });
+  fields.push(
+    { name: "button", label: "Button text", type: "text" },
+    { name: "href", label: "Button link", type: "url", hint: linkHint },
+    { name: "items", label: "Cards", type: "list", itemLabel: "card", titleField: "name", max: opts.maxCards, wide: true, fields: serviceCardFields },
+  );
+  return fields;
+}
 
 export const sections: Section[] = [
   {
@@ -135,6 +189,48 @@ export const sections: Section[] = [
           { name: "description", label: "Text", type: "textarea", rows: 3, wide: true },
           { name: "button", label: "Button text", type: "text" },
           { name: "href", label: "Button link", type: "url", hint: linkHint },
+        ],
+      },
+    ],
+  },
+  {
+    key: "home_services",
+    kind: "setting",
+    title: "Home services",
+    summary: "The services section on the home page: categories, cards, photos and partner card.",
+    description:
+      "Website, software, AI and marketing cards on the home page, the guide with the brand ambassador, and the partner company card. Each card gets a colourful icon automatically.",
+    preview: "/#services",
+    fields: [
+      { name: "kicker", label: "Small label", type: "text", placeholder: "Five ways to move forward" },
+      { name: "title", label: "Heading", type: "text", required: true },
+      { name: "title_accent", label: "Heading (orange part)", type: "text" },
+      { name: "intro", label: "Text under the heading", type: "textarea", rows: 2, wide: true },
+      { name: "guide_photo", label: "Guide photo (brand ambassador)", type: "image" },
+      { name: "guide_text", label: "Guide message", type: "textarea", rows: 2 },
+      { name: "guide_button", label: "Guide button text", type: "text", hint: "Opens WhatsApp with the number from Business info." },
+      { name: "website", label: "Website development", type: "group", fields: categoryFields({ photo: "Photo", badge: true, maxCards: 9 }) },
+      { name: "software", label: "Software development", type: "group", fields: categoryFields({ photo: "Photo", caption: true, maxCards: 9 }) },
+      { name: "ai", label: "AI automation", type: "group", fields: categoryFields({ maxCards: 6 }) },
+      {
+        name: "marketing",
+        label: "Marketing & branding",
+        type: "group",
+        fields: categoryFields({ photo: "Phone photo 1", photo2: "Phone photo 2", maxCards: 6 }),
+      },
+      {
+        name: "partner",
+        label: "Partner company card",
+        type: "group",
+        fields: [
+          { name: "show", label: "Show the partner card", type: "checkbox", wide: true },
+          { name: "label", label: "Small label", type: "text" },
+          { name: "title", label: "Heading", type: "text" },
+          { name: "text", label: "Text", type: "textarea", rows: 3, wide: true },
+          { name: "chips", label: "Highlights", type: "list", itemLabel: "highlight", titleField: "label", max: 8, wide: true, fields: [{ name: "label", label: "Highlight", type: "text", required: true, wide: true }] },
+          { name: "button", label: "Button text", type: "text" },
+          { name: "href", label: "Button link", type: "url", hint: linkHint },
+          { name: "note", label: "Small note under the button", type: "text", wide: true },
         ],
       },
     ],

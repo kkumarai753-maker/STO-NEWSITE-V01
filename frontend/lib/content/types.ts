@@ -62,11 +62,75 @@ export type NotificationSettings = {
   auto_reply_message: string;
 };
 
+export type ServiceIcon =
+  | "building"
+  | "cart"
+  | "image"
+  | "calendar"
+  | "graduation"
+  | "home"
+  | "users"
+  | "layers"
+  | "badge"
+  | "receipt"
+  | "box"
+  | "monitor"
+  | "message"
+  | "workflow"
+  | "plug"
+  | "cpu"
+  | "sparkles"
+  | "video"
+  | "megaphone"
+  | "trending";
+
+export type ServiceCard = { name: string; text: string; icon: ServiceIcon; href: string };
+
+export type ServiceCategory = {
+  label: string;
+  title: string;
+  intro: string;
+  photo: string;
+  /** A second picture (marketing: the second phone). */
+  photo_2: string;
+  focus: string;
+  badge: string;
+  caption: string;
+  button: string;
+  href: string;
+  items: ServiceCard[];
+};
+
+export type HomeServices = {
+  kicker: string;
+  title: string;
+  title_accent: string;
+  intro: string;
+  guide_photo: string;
+  guide_text: string;
+  guide_button: string;
+  website: ServiceCategory;
+  software: ServiceCategory;
+  ai: ServiceCategory;
+  marketing: ServiceCategory;
+  partner: {
+    show: boolean;
+    label: string;
+    title: string;
+    text: string;
+    chips: { label: string }[];
+    button: string;
+    href: string;
+    note: string;
+  };
+};
+
 export type Settings = {
   business: BusinessInfo;
   hero: HeroSettings;
   forms: FormSettings;
   notifications: NotificationSettings;
+  home_services: HomeServices;
 };
 export type SettingKey = keyof Settings;
 
