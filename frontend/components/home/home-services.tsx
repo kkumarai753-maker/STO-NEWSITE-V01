@@ -114,13 +114,22 @@ function IconTile({ icon, tone, size = "lg" }: { icon: ServiceIcon; tone: number
   );
 }
 
-function CardGrid({ items, order }: { items: ServiceCard[]; order: number[] }) {
+function CardGrid({ items, order, label }: { items: ServiceCard[]; order: number[]; label: string }) {
   return (
-    <ul className="mt-5 grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
+    <>
+      <p className="mt-4 text-[13px] font-medium text-[#4A5578] sm:hidden" aria-hidden>
+        Swipe to see all {items.length} <span className="text-[#F08A24]">→</span>
+      </p>
+      {/* Phones: one swipeable row. Larger screens: a grid. */}
+      <ul
+        tabIndex={0}
+        aria-label={label}
+        className="-mx-6 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-6 px-6 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-5 sm:grid sm:gap-3.5 sm:overflow-visible sm:px-0 sm:pb-0 sm:[grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]"
+      >
       {items.map((item, index) => (
         <li
           key={`${item.name}-${index}`}
-          className="flex flex-col gap-2.5 rounded-[18px] border border-[#DCE6F7] bg-[#FAFCFF] p-[18px] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-[3px] hover:border-[#F08A24] hover:shadow-[0_14px_30px_rgba(11,21,51,.08)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          className="flex w-[78%] shrink-0 snap-start flex-col gap-2.5 rounded-[18px] sm:w-auto border border-[#DCE6F7] bg-[#FAFCFF] p-[18px] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-[3px] hover:border-[#F08A24] hover:shadow-[0_14px_30px_rgba(11,21,51,.08)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
           <IconTile icon={item.icon} tone={order[index % order.length]} />
           <h4 className="font-display text-lg font-bold text-[#0B1533]">{item.name}</h4>
@@ -133,7 +142,8 @@ function CardGrid({ items, order }: { items: ServiceCard[]; order: number[] }) {
           ) : null}
         </li>
       ))}
-    </ul>
+      </ul>
+    </>
   );
 }
 
@@ -147,7 +157,7 @@ function PhotoPanel({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative min-h-[360px] flex-[1_1_340px] overflow-hidden rounded-[20px] bg-[#0B1533]">
+    <div className="relative min-h-[240px] flex-[1_1_340px] sm:min-h-[360px] overflow-hidden rounded-[20px] bg-[#0B1533]">
       {category.photo ? (
         <Image
           src={category.photo}
@@ -236,7 +246,7 @@ export async function HomeServices() {
           </PhotoPanel>
           <div className="flex min-w-0 flex-[999_1_480px] flex-col py-2">
             {website.intro ? <p className="leading-relaxed text-[#4A5578]">{website.intro}</p> : null}
-            <CardGrid items={website.items} order={ORDER.website} />
+            <CardGrid items={website.items} order={ORDER.website} label={`${website.title}: types`} />
             <DarkButton href={website.href} label={website.button} />
           </div>
         </article>
@@ -247,7 +257,7 @@ export async function HomeServices() {
             {software.label ? <p className="font-display text-sm font-bold text-[#B4600F]">{software.label}</p> : null}
             <h3 className="mt-1.5 font-display text-[32px] leading-tight font-bold">{software.title}</h3>
             {software.intro ? <p className="mt-2.5 leading-relaxed text-[#4A5578]">{software.intro}</p> : null}
-            <CardGrid items={software.items} order={ORDER.software} />
+            <CardGrid items={software.items} order={ORDER.software} label={`${software.title}: solutions`} />
             <DarkButton href={software.href} label={software.button} />
           </div>
           <PhotoPanel category={software} alt={`${software.title} team at Sunrise Tech Origin`}>
@@ -280,7 +290,7 @@ export async function HomeServices() {
             </div>
             <div
               aria-hidden
-              className="flex h-[420px] w-[210px] shrink-0 flex-col self-center overflow-hidden rounded-[30px] border-[6px] border-[#0B1533] bg-white"
+              className="hidden h-[420px] w-[210px] shrink-0 flex-col self-center overflow-hidden rounded-[30px] sm:flex border-[6px] border-[#0B1533] bg-white"
             >
               <div className="flex items-center gap-2 bg-[#0B1533] p-3">
                 <span className="size-[26px] rounded-full bg-[#F08A24]" />
@@ -316,7 +326,7 @@ export async function HomeServices() {
               <DarkButton href={marketing.href} label={marketing.button} />
             </div>
             {marketing.photo || marketing.photo_2 ? (
-              <div aria-hidden className="relative h-[420px] w-[210px] shrink-0 self-center">
+              <div aria-hidden className="relative hidden h-[420px] w-[210px] shrink-0 self-center sm:block">
                 {marketing.photo ? (
                   <div className="absolute top-10 left-0 h-[240px] w-[120px] -rotate-6 overflow-hidden rounded-[22px] border-[5px] border-[#0B1533]">
                     <Image src={marketing.photo} alt="" fill sizes="120px" className="object-cover object-[60%_50%]" />
