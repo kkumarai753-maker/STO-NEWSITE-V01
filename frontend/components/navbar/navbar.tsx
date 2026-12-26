@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { LogoFull } from "@/components/brand/logo";
 import { siteConfig } from "@/config/site";
 import { MobileMenu } from "./mobile-menu";
@@ -15,7 +15,7 @@ function subscribeToScroll(onChange: () => void) {
 const getScrolled = () => window.scrollY > 48;
 const getServerScrolled = () => false;
 
-export function Navbar() {
+export function Navbar({ strip }: { strip?: ReactNode }) {
   const pathname = usePathname();
   const scrolled = useSyncExternalStore(subscribeToScroll, getScrolled, getServerScrolled);
   const home = pathname === "/";
@@ -33,6 +33,7 @@ export function Navbar() {
       >
         Skip to content
       </a>
+      {strip}
       <div className={`container-page flex h-[var(--nav-height)] items-center justify-between gap-6 ${home ? "flex-row-reverse" : ""}`}>
         <MobileMenu transparent={transparent} />
         <Link

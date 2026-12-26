@@ -17,7 +17,14 @@ export function isBackendConfigured() {
 
 export async function saveContactSubmission(
   data: ContactInput,
-  meta: { ipAddress?: string; userAgent?: string; suspectedSpam?: boolean; source?: FormSource } = {},
+  meta: {
+    ipAddress?: string;
+    userAgent?: string;
+    suspectedSpam?: boolean;
+    source?: FormSource;
+    /** Extra answers stored with the submission (e.g. the feedback form's rating and consent). */
+    details?: Record<string, string | number | boolean>;
+  } = {},
 ): Promise<SaveResult> {
   const baseUrl = process.env.BACKEND_API_URL?.replace(/\/$/, "");
   if (!baseUrl) return { ok: false, reason: "not-configured" };
@@ -35,6 +42,7 @@ export async function saveContactSubmission(
         ip_address: meta.ipAddress?.slice(0, 45) || null,
         user_agent: meta.userAgent?.slice(0, 512) || null,
         status: meta.suspectedSpam ? "spam" : "new",
+        ...(meta.details ? { details: meta.details } : {}),
       }),
       cache: "no-store",
       // Long enough for a sleeping backend host (e.g. Render free tier) to wake up.

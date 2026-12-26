@@ -1,41 +1,20 @@
-import { ContactDetails } from "@/components/contact/contact-details";
-import { FormPageBody } from "@/components/contact/form-page";
-import { PageHero } from "@/components/ui/page-hero";
+import { FeedbackForm } from "@/components/feedback/feedback-form";
+import { getSetting } from "@/lib/server/content";
 import { pageMetadata } from "@/lib/seo";
 
 /** A client feedback form: kept out of search results (noindex, follow). */
 export const metadata = pageMetadata("/feedback");
 
-/** The contact form's Server Action saves via the backend, which may need time to wake from sleep. */
+/** The Server Action saves via the backend, which may need time to wake from sleep. */
 export const maxDuration = 60;
 
-export default function FeedbackPage() {
+export default async function FeedbackPage() {
+  const copy = await getSetting("feedback_page");
   return (
-    <>
-      <PageHero
-        eyebrow="Client feedback"
-        size="md"
-        path="/feedback"
-        title={
-          <>
-            Help us <em>improve.</em>
-          </>
-        }
-        lead="Share your experience, suggestion or concern directly with our leadership team."
-      />
-
-      <FormPageBody
-        id="feedback-form-title"
-        source="feedback"
-        title={
-          <>
-            Tell us how we&apos;re <em>doing.</em>
-          </>
-        }
-        intro="Tell us what worked, what didn't, or what you'd like us to do differently. Prefer email? Write to us directly."
-      >
-        <ContactDetails only={["email"]} />
-      </FormPageBody>
-    </>
+    <section className="bg-[#F5F8FD] pt-[calc(var(--nav-height)+clamp(2rem,5vw,4rem))] pb-20">
+      <div className="container-page">
+        <FeedbackForm copy={copy} />
+      </div>
+    </section>
   );
 }

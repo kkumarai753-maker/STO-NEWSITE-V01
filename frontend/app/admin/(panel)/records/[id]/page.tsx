@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, Mail, MessageCircle, Phone } from "lucide-react";
 import { NoteForm, NoteDelete, ReplyForm } from "@/components/admin/record-thread";
 import { RecordActions } from "@/components/admin/record-actions";
+import { PublishTestimonial } from "@/components/admin/publish-testimonial";
 import { AdminPageHeader, Card, CardHeader, StatusBadge } from "@/components/admin/ui";
 import { formatDateTime } from "@/lib/admin";
 import { formSourceLabels } from "@/lib/form-sources";
@@ -113,6 +114,21 @@ export default async function RecordPage({ params }: PageProps<"/admin/records/[
               <p className="text-sm text-subtle">No phone given.</p>
             )}
           </Card>
+          {contact.source === "feedback" && contact.details ? (
+            <Card className="flex flex-col gap-3 p-5">
+              <h2 className="text-sm font-medium text-text-muted">Happy clients</h2>
+              {contact.details.consent === true ? (
+                <>
+                  <p className="text-sm text-text">
+                    The client allowed us to show this feedback ({String(contact.details.rating ?? "?")}/5 stars).
+                  </p>
+                  <PublishTestimonial id={contact.id} />
+                </>
+              ) : (
+                <p className="text-sm text-subtle">The client did not allow this feedback to be shown on the website.</p>
+              )}
+            </Card>
+          ) : null}
           <Card className="flex flex-col gap-3 p-5">
             <h2 className="text-sm font-medium text-text-muted">Status</h2>
             <RecordActions id={contact.id} status={contact.status} name={contact.name} />

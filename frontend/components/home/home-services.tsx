@@ -163,7 +163,10 @@ function PhotoPanel({
           src={category.photo}
           alt={alt}
           fill
-          sizes="(min-width: 1024px) 400px, 100vw"
+          // The panel is tall and the photos are landscape: with object-cover the
+          // height decides how wide the image must be (up to ~800px tall → ~1440px wide).
+          sizes="(min-width: 640px) 1440px, 640px"
+          quality={90}
           className="object-cover"
           style={{ objectPosition: category.focus || "center" }}
         />
@@ -213,6 +216,7 @@ export async function HomeServices() {
                   alt="Sunrise Tech Origin brand ambassador"
                   width={112}
                   height={140}
+                  quality={90}
                   className="h-[140px] w-[112px] shrink-0 rounded-[20px] border-[3px] border-[#F08A24] object-cover object-[50%_20%]"
                 />
               ) : null}
@@ -329,12 +333,12 @@ export async function HomeServices() {
               <div aria-hidden className="relative hidden h-[420px] w-[210px] shrink-0 self-center sm:block">
                 {marketing.photo ? (
                   <div className="absolute top-10 left-0 h-[240px] w-[120px] -rotate-6 overflow-hidden rounded-[22px] border-[5px] border-[#0B1533]">
-                    <Image src={marketing.photo} alt="" fill sizes="120px" className="object-cover object-[60%_50%]" />
+                    <Image src={marketing.photo} alt="" fill sizes="480px" quality={90} className="object-cover object-[60%_50%]" />
                   </div>
                 ) : null}
                 {marketing.photo_2 ? (
                   <div className="absolute top-[130px] right-0 h-[260px] w-[130px] rotate-[5deg] overflow-hidden rounded-[24px] border-[5px] border-[#F08A24] shadow-[0_20px_40px_rgba(240,138,36,.3)]">
-                    <Image src={marketing.photo_2} alt="" fill sizes="130px" className="object-cover object-[50%_30%]" />
+                    <Image src={marketing.photo_2} alt="" fill sizes="480px" quality={90} className="object-cover object-[50%_30%]" />
                     <span className="absolute inset-x-2 bottom-2 rounded-lg bg-[#0B1533]/85 p-1 text-center text-[10px] text-white">♥ 2.4k · Reel</span>
                   </div>
                 ) : null}

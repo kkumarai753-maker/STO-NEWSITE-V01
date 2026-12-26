@@ -29,6 +29,8 @@ export type Contact = {
   message: string;
   status: ContactStatus;
   source: string;
+  /** Extra answers of the form (the feedback form's rating, consent…). */
+  details?: Record<string, string | number | boolean> | null;
   created_at: string;
   updated_at: string;
 };

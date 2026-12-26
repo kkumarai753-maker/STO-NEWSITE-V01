@@ -30,6 +30,19 @@ class ContactCreate(BaseModel):
     user_agent: str | None = Field(default=None, max_length=512)
     # The website flags suspected spam instead of dropping it, so nothing is lost.
     status: ContactStatus = ContactStatus.new
+    # Extra answers of a form (e.g. the feedback form's rating and consent).
+    details: dict[str, str | int | bool] | None = None
+
+    @field_validator("details")
+    @classmethod
+    def small_details(cls, value: dict | None) -> dict | None:
+        if not value:
+            return None
+        if len(value) > 20 or any(len(k) > 40 for k in value):
+            raise ValueError("Too many details.")
+        if any(isinstance(v, str) and len(v) > 2000 for v in value.values()):
+            raise ValueError("A detail is too long.")
+        return value
 
     @field_validator("status")
     @classmethod
@@ -58,6 +71,7 @@ class ContactRead(BaseModel):
     message: str
     status: ContactStatus
     source: str
+    details: dict | None = None
     created_at: UtcDatetime
     updated_at: UtcDatetime
 

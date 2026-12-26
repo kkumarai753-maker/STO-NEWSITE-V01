@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { CONTENT_TAG } from "@/lib/content/tag";
 import { redirect } from "next/navigation";
 import { CONTACT_STATUSES, adminRequest, type ContactStatus } from "@/lib/server/admin-api";
 import { requireAdmin } from "@/lib/server/admin-session";
@@ -39,6 +40,21 @@ export async function deleteRecord(_prev: RecordActionState, data: FormData): Pr
   }
   revalidatePath("/admin", "layout");
   return { ok: true };
+}
+
+/** Turn a feedback the client allowed us to show into a Happy clients card on the website. */
+export async function publishTestimonial(_prev: RecordActionState, data: FormData): Promise<RecordActionState> {
+  const { token } = await requireAdmin();
+  const id = readId(data);
+  if (!id) return { ok: false, message: "Invalid record." };
+  const res = await adminRequest(`/contacts/${id}/publish-testimonial`, { token, method: "POST" });
+  if (!res.ok) {
+    if (res.reason === "unauthorized") redirect("/admin/login?reason=expired");
+    return { ok: false, message: res.message ?? "Could not publish it. Please try again." };
+  }
+  updateTag(CONTENT_TAG);
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Published. It now shows in the Happy clients section of the home page." };
 }
 
 /** Private note on a record (call notes, follow-ups). */

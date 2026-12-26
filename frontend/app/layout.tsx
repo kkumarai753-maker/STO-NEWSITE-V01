@@ -13,7 +13,9 @@ import { InlineScript } from "@/components/providers/inline-script";
 import { SiteChrome } from "@/components/providers/site-chrome";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BusinessProvider } from "@/components/business-context";
-import { getSetting } from "@/lib/server/content";
+import { getCollection, getSetting } from "@/lib/server/content";
+import { activeOffers } from "@/lib/content/offers";
+import { OfferStrip } from "@/components/offers/offer-strip";
 import { localBusinessJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
@@ -88,7 +90,8 @@ const STRIP_EXTENSION_ATTRS = `(function(){var a="fdprocessedid";function s(r){i
 const stripExtensionAttrs = process.env.NODE_ENV !== "production";
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const business = await getSetting("business");
+  const [business, offers] = await Promise.all([getSetting("business"), getCollection("offers")]);
+  const banner = activeOffers(offers).find((o) => o.banner);
   return (
     <html
       lang="en"
@@ -109,7 +112,18 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <BackgroundFX />
           <JsonLd graph={[organizationJsonLd(business), localBusinessJsonLd(business), websiteJsonLd()]} />
           <SiteChrome>
-            <Navbar />
+            <Navbar
+              strip={
+                banner ? (
+                  <OfferStrip
+                    tag={banner.kind === "Offer" ? "Offer" : banner.kind}
+                    text={banner.banner_text || banner.title}
+                    href={banner.button_link || "/#offers"}
+                    label={banner.button_label || "See offer"}
+                  />
+                ) : undefined
+              }
+            />
           </SiteChrome>
           <main id="main" tabIndex={-1} className="outline-none">
             {children}

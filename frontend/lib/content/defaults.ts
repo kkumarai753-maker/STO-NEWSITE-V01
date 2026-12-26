@@ -24,6 +24,35 @@ export const builtInSettings: Settings = {
   },
   hero: builtInHero,
   home_services: builtInHomeServices,
+  happy_clients: {
+    kicker: "Happy clients",
+    title: "Businesses we've built for,",
+    title_accent: "in their words",
+    button_label: "See our work",
+    button_link: "/gallery",
+    max_items: 6,
+  },
+  offers_section: { kicker: "Offers & events", title: "What's new at Sunrise" },
+  feedback_page: {
+    kicker: "Your feedback",
+    title: "How did we do?",
+    intro: "Two minutes of your time helps us serve you and other businesses better. Every answer is read by our team.",
+    box_title: "Loved working with us?",
+    box_text:
+      "Tick \u201cYou may show my feedback\u201d and you could be featured in our Happy clients section, with a link to your website.",
+    rating_label: "Overall, how happy are you?",
+    services_label: "Which service did you use?",
+    services: ["Website", "Software / CRM", "AI tools", "Social media & ads", "Other"].map((value) => ({ value })),
+    liked_label: "What did you like most?",
+    improve_label: "What could we do better?",
+    recommend_label: "How likely are you to recommend us to a friend? (0\u201310)",
+    consent_label: "You may show my feedback on sunrisetechorigin.com with my name and business.",
+    button: "Send feedback",
+    thanks_title: "Thank you, {name}!",
+    thanks_text: "Your feedback reached our team. It means a lot to us, and we read every word.",
+    social_title: "Stay connected with Sunrise Tech Origin",
+    social_text: "Offers, festival greetings and our latest work, first on our social pages.",
+  },
   forms: {
     topics: serviceCategories.map((c) => ({ label: c.name })),
     contact_heading: "What can we help with?",
@@ -92,6 +121,7 @@ export const builtInCollections: { [K in CollectionKey]: Entry<K>[] } = {
   blog,
   faq,
   testimonials: [],
+  offers: [],
 };
 
 export function builtInSetting<K extends SettingKey>(key: K): Settings[K] {

@@ -8,7 +8,7 @@ an uploaded image ("/media/<id>").
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.schemas.contact import EMAIL_PATTERN, UtcDatetime
 
@@ -183,12 +183,64 @@ class HomeServices(Doc):
     partner: HomePartner = Field(default_factory=HomePartner)
 
 
+class HappyClientsSettings(Doc):
+    """Heading of the Happy clients section (the cards are the testimonials collection)."""
+
+    kicker: Text = "Happy clients"
+    title: Required = "Businesses we've built for,"
+    title_accent: Text = "in their words"
+    button_label: Text = "See our work"
+    button_link: Link = "/gallery"
+    max_items: int = Field(default=6, ge=3, le=12)
+
+
+class OffersSettings(Doc):
+    """Heading of the Offers & events section (the items are the offers collection)."""
+
+    kicker: Text = "Offers & events"
+    title: Required = "What's new at Sunrise"
+
+
+FEEDBACK_SERVICES = ["Website", "Software / CRM", "AI tools", "Social media & ads", "Other"]
+
+
+class Choice(Doc):
+    value: Required
+
+
+class FeedbackPage(Doc):
+    """Wording of the client feedback form and its thank-you screen."""
+
+    kicker: Text = "Your feedback"
+    title: Required = "How did we do?"
+    intro: Text = "Two minutes of your time helps us serve you and other businesses better. Every answer is read by our team."
+    box_title: Text = "Loved working with us?"
+    box_text: Text = "Tick \u201cYou may show my feedback\u201d and you could be featured in our Happy clients section, with a link to your website."
+    rating_label: Required = "Overall, how happy are you?"
+    services_label: Required = "Which service did you use?"
+    services: list[Choice] = Field(
+        default_factory=lambda: [Choice(value=v) for v in FEEDBACK_SERVICES], min_length=1, max_length=10
+    )
+    liked_label: Required = "What did you like most?"
+    improve_label: Required = "What could we do better?"
+    recommend_label: Required = "How likely are you to recommend us to a friend? (0\u201310)"
+    consent_label: Required = "You may show my feedback on sunrisetechorigin.com with my name and business."
+    button: Required = "Send feedback"
+    thanks_title: Required = "Thank you, {name}!"
+    thanks_text: Text = "Your feedback reached our team. It means a lot to us, and we read every word."
+    social_title: Text = "Stay connected with Sunrise Tech Origin"
+    social_text: Text = "Offers, festival greetings and our latest work, first on our social pages."
+
+
 SETTINGS: dict[str, type[Doc]] = {
     "business": BusinessInfo,
     "hero": HeroSettings,
     "forms": FormSettings,
     "notifications": NotificationSettings,
     "home_services": HomeServices,
+    "happy_clients": HappyClientsSettings,
+    "offers_section": OffersSettings,
+    "feedback_page": FeedbackPage,
 }
 
 
@@ -238,6 +290,31 @@ class Testimonial(Doc):
     role: Text = ""
     company: Text = ""
     photo: Image = ""
+    project: Text = ""
+    rating: int = Field(default=5, ge=1, le=5)
+    website: Link = ""
+
+
+class OfferItem(Doc):
+    """An offer, festival greeting or event. Shown only between its start and end dates."""
+
+    kind: Literal["Offer", "Festival", "Event"] = "Offer"
+    title: Required
+    text: Annotated[LongText, StringConstraints(max_length=600)] = ""
+    image: Image = ""
+    start_date: date | None = None
+    end_date: date | None = None
+    button_label: Text = ""
+    button_link: Link = ""
+    # Also show it in the thin strip at the top of every page.
+    banner: bool = False
+    banner_text: Text = ""
+
+    @model_validator(mode="after")
+    def dates_in_order(self) -> "OfferItem":
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValueError("The end date must be on or after the start date.")
+        return self
 
 
 COLLECTIONS: dict[str, type[Doc]] = {
@@ -245,6 +322,7 @@ COLLECTIONS: dict[str, type[Doc]] = {
     "blog": BlogPost,
     "faq": FaqItem,
     "testimonials": Testimonial,
+    "offers": OfferItem,
 }
 
 

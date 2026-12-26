@@ -161,3 +161,31 @@ def test_new_enquiry_sends_alert_and_thank_you(admin_client, engine, monkeypatch
     sent.clear()
     admin_client.post(f"{API}/contacts", json={"name": "Ravi", "email": "ravi@example.com", "phone": "", "message": "Need an app built"})
     assert [m["to"] for m in sent if m["to"] == "ravi@example.com"] == []
+
+
+def test_offers_are_validated(admin_client):
+    url = f"{API}/admin/collections/offers"
+    ok = {"kind": "Festival", "title": "Diwali offer", "start_date": "2026-11-01", "end_date": "2026-11-15", "banner": True}
+    assert admin_client.post(url, json={"data": ok}).status_code in (200, 201)
+    bad = {**ok, "end_date": "2026-10-01"}
+    assert admin_client.post(url, json={"data": bad}).status_code == 422
+    assert admin_client.post(url, json={"data": {**ok, "kind": "Party"}}).status_code == 422
+    assert admin_client.post(f"{API}/admin/settings/feedback_page", json={"title": "How did we do?"}).status_code == 200
+
+
+def test_feedback_details_saved_and_published_as_testimonial(admin_client):
+    base = {"name": "Asha Rao", "email": "asha@example.com", "message": "Rating 5/5. Loved the new website!", "source": "feedback"}
+    details = {"rating": 5, "business": "Rao Sweets", "service": "Website", "liked": "Fast, beautiful website.",
+               "website": "https://raosweets.example", "consent": True}
+    with_consent = admin_client.post(f"{API}/contacts", json={**base, "details": details}).json()
+    without = admin_client.post(f"{API}/contacts", json={**base, "details": {**details, "consent": False}}).json()
+    assert admin_client.get(f"{API}/admin/contacts/{with_consent['id']}").json()["details"]["business"] == "Rao Sweets"
+
+    assert admin_client.post(f"{API}/admin/contacts/{without['id']}/publish-testimonial").status_code == 400
+    assert admin_client.post(f"{API}/admin/contacts/{with_consent['id']}/publish-testimonial").status_code == 201
+    card = admin_client.get(f"{API}/content/collections/testimonials").json()[0]["data"]
+    assert card["quote"] == "Fast, beautiful website." and card["company"] == "Rao Sweets"
+    assert card["project"] == "Website" and card["rating"] == 5 and card["website"] == "https://raosweets.example"
+
+    too_many = {f"k{i}": "x" for i in range(25)}
+    assert admin_client.post(f"{API}/contacts", json={**base, "details": too_many}).status_code == 422

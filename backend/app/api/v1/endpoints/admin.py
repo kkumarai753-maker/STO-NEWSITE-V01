@@ -22,7 +22,7 @@ from app.schemas.admin import (
 )
 from app.schemas.contact import ContactList, ContactRead, ContactUpdate
 from app.schemas.content import NoteCreate, NoteRead, ReplyCreate
-from app.services import admin_service, contact_service, mailer
+from app.services import admin_service, contact_service, content_service, mailer
 from app.services.periods import Period, get_timezone
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_api_key)])
@@ -129,6 +129,28 @@ def delete_contact(contact_id: int, _: CurrentAdminSession, db: DbSession):
 
 
 # ---- Notes, replies and export ------------------------------------------------------
+
+@router.post("/contacts/{contact_id}/publish-testimonial", status_code=status.HTTP_201_CREATED)
+def publish_testimonial(contact_id: int, _: CurrentAdminSession, db: DbSession):
+    """Turn a feedback the client allowed us to show into a Happy clients card."""
+    contact = _contact_or_404(db, contact_id)
+    details = contact.details or {}
+    if contact.source != "feedback" or details.get("consent") is not True:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "The client did not allow this feedback to be shown.")
+    quote = str(details.get("liked") or contact.message).strip()[:1000]
+    rating = details.get("rating")
+    website = str(details.get("website") or "")
+    data = {
+        "quote": quote,
+        "name": contact.name,
+        "company": str(details.get("business") or "")[:300],
+        "project": str(details.get("service") or "")[:300],
+        "rating": rating if isinstance(rating, int) and 1 <= rating <= 5 else 5,
+        "website": website if website.startswith(("https://", "http://")) else "",
+    }
+    item = content_service.create_item(db, "testimonials", data, published=True)
+    return {"id": item.id}
+
 
 @router.get("/contacts/{contact_id}/notes", response_model=list[NoteRead])
 def list_notes(contact_id: int, _: CurrentAdminSession, db: DbSession):

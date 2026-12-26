@@ -1385,3 +1385,8 @@ html[data-bg="living"] .bg-fx {
 [data-site-header][data-transparent="true"] .logo-word,
 [data-site-header][data-transparent="true"] .logo-tagline,
 [data-site-header][data-transparent="true"] .logo-rules { fill: #fff; }
+
+/* The offer strip (components/offers/offer-strip.tsx) sits in the fixed header: push the page down by its height. */
+body {
+  padding-top: var(--offer-strip-h, 0px);
+}

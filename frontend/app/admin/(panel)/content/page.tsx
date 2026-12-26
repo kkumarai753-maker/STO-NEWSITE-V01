@@ -10,7 +10,19 @@ import { formatDateTime } from "@/lib/admin";
 
 export const metadata: Metadata = { title: "Website content" };
 
-const HUB = ["business", "hero", "home_services", "gallery", "blog", "faq", "testimonials"];
+const HUB = [
+  "business",
+  "hero",
+  "home_services",
+  "offers",
+  "offers_section",
+  "testimonials",
+  "happy_clients",
+  "feedback_page",
+  "gallery",
+  "blog",
+  "faq",
+];
 
 export default async function ContentHubPage() {
   const { token, admin } = await requireAdmin();

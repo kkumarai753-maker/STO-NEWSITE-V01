@@ -131,6 +131,9 @@ export type Settings = {
   forms: FormSettings;
   notifications: NotificationSettings;
   home_services: HomeServices;
+  happy_clients: HappyClientsSettings;
+  offers_section: OffersSettings;
+  feedback_page: FeedbackPageSettings;
 };
 export type SettingKey = keyof Settings;
 
@@ -166,13 +169,69 @@ export type FaqDoc = {
   links: { label: string; href: string }[];
 };
 
-export type TestimonialDoc = { quote: string; name: string; role: string; company: string; photo: string };
+export type TestimonialDoc = {
+  quote: string;
+  name: string;
+  role: string;
+  company: string;
+  photo: string;
+  project: string;
+  rating: number;
+  website: string;
+};
+
+export type OfferKind = "Offer" | "Festival" | "Event";
+
+export type OfferDoc = {
+  kind: OfferKind;
+  title: string;
+  text: string;
+  image: string;
+  start_date: string | null;
+  end_date: string | null;
+  button_label: string;
+  button_link: string;
+  banner: boolean;
+  banner_text: string;
+};
+
+export type HappyClientsSettings = {
+  kicker: string;
+  title: string;
+  title_accent: string;
+  button_label: string;
+  button_link: string;
+  max_items: number;
+};
+
+export type OffersSettings = { kicker: string; title: string };
+
+export type FeedbackPageSettings = {
+  kicker: string;
+  title: string;
+  intro: string;
+  box_title: string;
+  box_text: string;
+  rating_label: string;
+  services_label: string;
+  services: { value: string }[];
+  liked_label: string;
+  improve_label: string;
+  recommend_label: string;
+  consent_label: string;
+  button: string;
+  thanks_title: string;
+  thanks_text: string;
+  social_title: string;
+  social_text: string;
+};
 
 export type Collections = {
   gallery: GalleryDoc;
   blog: BlogDoc;
   faq: FaqDoc;
   testimonials: TestimonialDoc;
+  offers: OfferDoc;
 };
 export type CollectionKey = keyof Collections;
 
