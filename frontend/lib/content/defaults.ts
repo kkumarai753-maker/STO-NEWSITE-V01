@@ -46,7 +46,7 @@ export const builtInSettings: Settings = {
     quote_link: "/contact",
   },
   feedback_page: {
-    banner_image: "",
+    banner_image: "/images/feedback/feedback-banner.webp",
     banner_alt: "Your feedback matters: Sunrise Tech Origin",
     kicker: "Your feedback",
     title: "How did we do?",

@@ -212,7 +212,7 @@ class Choice(Doc):
 class FeedbackPage(Doc):
     """Wording of the client feedback form and its thank-you screen."""
 
-    banner_image: Image = ""
+    banner_image: Image = "/images/feedback/feedback-banner.webp"
     banner_alt: Text = "Your feedback matters: Sunrise Tech Origin"
     kicker: Text = "Your feedback"
     title: Required = "How did we do?"
