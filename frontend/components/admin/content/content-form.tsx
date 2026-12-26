@@ -38,6 +38,8 @@ export function blankFor(field: FieldSpec): unknown {
       return null;
     case "list":
       return [];
+    case "group":
+      return blankDoc(field.fields);
     default:
       return "";
   }
@@ -157,7 +159,7 @@ function FieldGrid({
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       {fields.map((field) => (
-        <div key={field.name} className={cn(field.wide || field.type === "list" ? "sm:col-span-2" : undefined)}>
+        <div key={field.name} className={cn(field.wide || field.type === "list" || field.type === "group" ? "sm:col-span-2" : undefined)}>
           <FieldInput
             field={field}
             value={value[field.name]}
@@ -371,6 +373,22 @@ function FieldInput({
       );
     case "list":
       return <ListField field={field} value={value} onChange={onChange} media={media} path={path} />;
+    case "group": {
+      const doc = value && typeof value === "object" && !Array.isArray(value) ? (value as Doc) : {};
+      return (
+        <fieldset className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+          <legend className="px-1 text-sm font-semibold text-text">{field.label}</legend>
+          {field.hint ? <p className="-mt-2 text-[0.8125rem] text-subtle">{field.hint}</p> : null}
+          <FieldGrid
+            fields={field.fields}
+            value={{ ...blankDoc(field.fields), ...doc }}
+            onChange={onChange}
+            media={media}
+            path={path}
+          />
+        </fieldset>
+      );
+    }
   }
 }
 

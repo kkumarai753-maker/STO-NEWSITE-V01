@@ -122,11 +122,73 @@ class NotificationSettings(Doc):
     auto_reply_message: str = Field(default=DEFAULT_AUTO_REPLY_MESSAGE, min_length=1, max_length=4000)
 
 
+ServiceIcon = Literal[
+    "building", "cart", "image", "calendar", "graduation", "home", "users", "layers", "badge", "receipt",
+    "box", "monitor", "message", "workflow", "plug", "cpu", "sparkles", "video", "megaphone", "trending",
+]
+
+
+class ServiceCard(Doc):
+    """One card inside a service category (e.g. "E-commerce website")."""
+
+    name: Required
+    text: Text = ""
+    icon: ServiceIcon = "sparkles"
+    href: Link = ""
+
+
+class ServiceCategory(Doc):
+    label: Text = ""
+    title: Required
+    intro: Text = ""
+    photo: Image = ""
+    photo_2: Image = ""
+    focus: Focus = "center"
+    badge: Text = ""
+    caption: Text = ""
+    button: Text = ""
+    href: Link = ""
+    items: list[ServiceCard] = Field(default_factory=list, max_length=12)
+
+
+class PartnerChip(Doc):
+    label: Required
+
+
+class HomePartner(Doc):
+    show: bool = True
+    label: Text = ""
+    title: Text = ""
+    text: Text = ""
+    chips: list[PartnerChip] = Field(default_factory=list, max_length=8)
+    button: Text = ""
+    href: Link = ""
+    note: Text = ""
+
+
+class HomeServices(Doc):
+    """The services section on the home page: heading, guide, four categories and the partner card."""
+
+    kicker: Text = ""
+    title: Required
+    title_accent: Text = ""
+    intro: Text = ""
+    guide_photo: Image = ""
+    guide_text: Text = ""
+    guide_button: Text = ""
+    website: ServiceCategory
+    software: ServiceCategory
+    ai: ServiceCategory
+    marketing: ServiceCategory
+    partner: HomePartner = Field(default_factory=HomePartner)
+
+
 SETTINGS: dict[str, type[Doc]] = {
     "business": BusinessInfo,
     "hero": HeroSettings,
     "forms": FormSettings,
     "notifications": NotificationSettings,
+    "home_services": HomeServices,
 }
 
 

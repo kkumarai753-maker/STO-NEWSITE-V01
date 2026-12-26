@@ -3,6 +3,7 @@ import { articles } from "@/data/blog";
 import { faqs } from "@/data/faq";
 import { galleryItems } from "@/data/gallery";
 import { builtInHero } from "@/data/hero";
+import { builtInHomeServices } from "@/data/home-services";
 import { serviceCategories } from "@/data/service-categories";
 import type { CollectionKey, Collections, Entry, Settings, SettingKey, SocialIcon } from "./types";
 
@@ -22,6 +23,7 @@ export const builtInSettings: Settings = {
     socials: siteConfig.socials.map((s) => ({ label: s.label, icon: s.icon as SocialIcon, href: s.href })),
   },
   hero: builtInHero,
+  home_services: builtInHomeServices,
   forms: {
     topics: serviceCategories.map((c) => ({ label: c.name })),
     contact_heading: "What can we help with?",
