@@ -431,6 +431,8 @@ export const sections: Section[] = [
       "The feedback form at /feedback. Name, email, star rating and the \u201crecommend us\u201d scale are always asked. The thank-you screen shows your social links from Business info.",
     preview: "/feedback",
     fields: [
+      { name: "banner_image", label: "Picture above the form", type: "image", wide: true, hint: "Wide picture (about 16:9). Remove it to show no picture." },
+      { name: "banner_alt", label: "Picture description (for screen readers and Google)", type: "text", wide: true },
       { name: "kicker", label: "Small label", type: "text" },
       { name: "title", label: "Heading", type: "text", required: true },
       { name: "intro", label: "Intro text", type: "textarea", rows: 2, max: 300, wide: true },

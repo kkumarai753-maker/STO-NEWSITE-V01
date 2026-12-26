@@ -34,6 +34,8 @@ export const builtInSettings: Settings = {
   },
   offers_section: { kicker: "Offers & events", title: "What's new at Sunrise" },
   feedback_page: {
+    banner_image: "/images/feedback/feedback-banner.webp",
+    banner_alt: "Your feedback matters: Sunrise Tech Origin",
     kicker: "Your feedback",
     title: "How did we do?",
     intro: "Two minutes of your time helps us serve you and other businesses better. Every answer is read by our team.",

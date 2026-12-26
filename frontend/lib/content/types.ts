@@ -209,6 +209,9 @@ export type HappyClientsSettings = {
 export type OffersSettings = { kicker: string; title: string };
 
 export type FeedbackPageSettings = {
+  /** Picture above the form (empty = no picture). */
+  banner_image: string;
+  banner_alt: string;
   kicker: string;
   title: string;
   intro: string;
