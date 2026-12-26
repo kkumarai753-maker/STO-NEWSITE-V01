@@ -265,6 +265,18 @@ export const pages: PageEntry[] = [
     changeFrequency: "monthly",
   },
   {
+    path: "/reels",
+    title: "Reels: Short Videos from Sunrise Tech Origin",
+    description:
+      "Short videos from Sunrise Tech Origin: client launches, offers, festival greetings, quick tips and a look behind the scenes.",
+    label: "Reels",
+    updated: "2026-12-26",
+    summary: "Short videos: client work, offers, tips and behind the scenes.",
+    group: "main",
+    priority: 0.5,
+    changeFrequency: "weekly",
+  },
+  {
     path: "/gallery",
     title: "Gallery: Website, Software & Social Media Templates",
     description:

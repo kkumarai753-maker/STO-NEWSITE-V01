@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { Alert } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import { ImageField } from "./image-field";
+import { VideoField } from "./video-field";
 
 type Doc = Record<string, unknown>;
 type Action = (prev: ContentActionState, data: FormData) => Promise<ContentActionState>;
@@ -368,6 +369,14 @@ function FieldInput({
         <div className="flex flex-col gap-2">
           <Label field={field} />
           <ImageField value={text} onChange={onChange} media={media} required={field.required} label={field.label} />
+          <Hint id={hintId} text={field.hint} />
+        </div>
+      );
+    case "video":
+      return (
+        <div className="flex flex-col gap-2">
+          <Label field={field} />
+          <VideoField value={text} onChange={onChange} required={field.required} label={field.label} />
           <Hint id={hintId} text={field.hint} />
         </div>
       );

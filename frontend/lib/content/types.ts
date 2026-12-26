@@ -136,6 +136,7 @@ export type Settings = {
   happy_clients: HappyClientsSettings;
   offers_section: OffersSettings;
   feedback_page: FeedbackPageSettings;
+  reels_section: ReelsSettings;
 };
 export type SettingKey = keyof Settings;
 
@@ -231,12 +232,41 @@ export type FeedbackPageSettings = {
   social_text: string;
 };
 
+export const REEL_CATEGORIES = ["Client work", "Offers", "Festivals", "Tips", "Events", "Demos", "Behind the scenes"] as const;
+export type ReelCategory = (typeof REEL_CATEGORIES)[number];
+
+/** A short video: an uploaded file (Vercel Blob) or a YouTube Shorts / Instagram reel link. */
+export type ReelDoc = {
+  video: string;
+  cover: string;
+  caption: string;
+  category: ReelCategory;
+  button_label: string;
+  button_link: string;
+  /** Also shown in the row on the home page. */
+  home: boolean;
+};
+
+export type ReelsSettings = {
+  kicker: string;
+  title: string;
+  intro: string;
+  home_button: string;
+  home_count: number;
+  page_name: string;
+  page_bio: string;
+  follow_label: string;
+  quote_label: string;
+  quote_link: string;
+};
+
 export type Collections = {
   gallery: GalleryDoc;
   blog: BlogDoc;
   faq: FaqDoc;
   testimonials: TestimonialDoc;
   offers: OfferDoc;
+  reels: ReelDoc;
 };
 export type CollectionKey = keyof Collections;
 

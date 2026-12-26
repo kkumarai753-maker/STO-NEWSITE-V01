@@ -16,6 +16,8 @@ const HUB = [
   "home_services",
   "offers",
   "offers_section",
+  "reels",
+  "reels_section",
   "testimonials",
   "happy_clients",
   "feedback_page",

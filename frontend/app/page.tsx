@@ -1,3 +1,4 @@
+import { ReelsRow } from "@/components/reels/reels-row";
 import { Hero } from "@/components/hero/hero";
 import { CallbackSection } from "@/components/callback/callback-section";
 import { TemplateGallery } from "@/components/templates/template-gallery";
@@ -19,6 +20,7 @@ export default function HomePage() {
       <OffersSection />
       <HomeServices />
       <HappyClients />
+      <ReelsRow />
       <TemplateGallery />
       <CallbackSection />
       <PartnershipSection />

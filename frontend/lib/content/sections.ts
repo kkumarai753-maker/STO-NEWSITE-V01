@@ -3,7 +3,7 @@
  * fields (rendered by components/admin/content/content-form.tsx), titles and
  * help text. Safe on server and client. Field names match lib/content/types.ts.
  */
-import type { CollectionKey, SettingKey } from "./types";
+import { REEL_CATEGORIES, type CollectionKey, type SettingKey } from "./types";
 
 type Base = { name: string; label: string; hint?: string; required?: boolean; wide?: boolean };
 
@@ -16,6 +16,8 @@ export type FieldSpec =
   | (Base & { type: "select"; options: { value: string; label: string }[] })
   | (Base & { type: "checkboxes"; options: { value: string; label: string }[] })
   | (Base & { type: "image" })
+  /** A video: upload (Vercel Blob) or a YouTube Shorts / Instagram reel link. */
+  | (Base & { type: "video" })
   | (Base & { type: "focus" })
   | (Base & {
       /** A box of fields saved as one nested object (e.g. one service category). */
@@ -459,6 +461,60 @@ export const sections: Section[] = [
       { name: "thanks_text", label: "Thank-you text", type: "textarea", rows: 2, max: 300, wide: true },
       { name: "social_title", label: "Social links heading", type: "text" },
       { name: "social_text", label: "Social links text", type: "text" },
+    ],
+  },
+  {
+    key: "reels",
+    kind: "collection",
+    title: "Reels (short videos)",
+    summary: "Short vertical videos for the home page row and the /reels page.",
+    description:
+      "Upload a vertical video (9:16, up to 100 MB) or paste a YouTube Shorts or Instagram reel link. Visitors can like and share each reel; likes and views are counted for you. Use the arrows to change the order: the first reels marked 'Show on the home page' appear there.",
+    preview: "/reels",
+    titleField: "caption",
+    subtitleField: "category",
+    imageField: "cover",
+    blank: { video: "", cover: "", caption: "", category: "Client work", button_label: "", button_link: "", home: true },
+    importable: true,
+    fields: [
+      { name: "video", label: "Video", type: "video", required: true, wide: true },
+      {
+        name: "cover",
+        label: "Cover picture (optional)",
+        type: "image",
+        wide: true,
+        hint: "Shown before the video plays. Recommended for Instagram links; YouTube and uploaded videos have one automatically.",
+      },
+      { name: "caption", label: "Caption", type: "textarea", rows: 2, max: 300, required: true, wide: true },
+      { name: "category", label: "Category", type: "select", options: REEL_CATEGORIES.map((c) => ({ value: c, label: c })) },
+      { name: "home", label: "Show on the home page", type: "checkbox" },
+      { name: "button_label", label: "Button text (optional)", type: "text", placeholder: "Claim offer" },
+      { name: "button_link", label: "Button link", type: "url", placeholder: "/contact" },
+    ],
+  },
+  {
+    key: "reels_section",
+    kind: "setting",
+    title: "Reels section & page",
+    summary: "Headings of the reels row on the home page and the /reels page.",
+    description: "Texts around the reels. The reels themselves are added under 'Reels (short videos)'.",
+    preview: "/reels",
+    fields: [
+      { name: "kicker", label: "Small heading", type: "text" },
+      { name: "title", label: "Heading", type: "text", required: true },
+      { name: "intro", label: "Intro line", type: "text", wide: true },
+      { name: "home_button", label: "Home page link text", type: "text", placeholder: "See all reels" },
+      { name: "home_count", label: "Reels on the home page", type: "number", min: 1, max: 12 },
+      { name: "page_name", label: "Name at the top of the /reels page", type: "text", required: true },
+      { name: "page_bio", label: "Line under the name", type: "text", wide: true },
+      {
+        name: "follow_label",
+        label: "Instagram button text",
+        type: "text",
+        hint: "Links to the Instagram address in Business info → Social links. Hidden if there is none.",
+      },
+      { name: "quote_label", label: "Second button text", type: "text" },
+      { name: "quote_link", label: "Second button link", type: "url" },
     ],
   },
   {

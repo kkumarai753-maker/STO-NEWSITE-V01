@@ -216,3 +216,34 @@ def media_in_use(db: Session, media_id: str) -> list[str]:
         if path in str(item.data):
             places.append(f"{item.collection}: {item.data.get('title') or item.data.get('name') or item.id}")
     return places
+
+
+# ---- Reels: likes and views ---------------------------------------------------------
+
+def reel_stats(db: Session) -> dict[str, dict[str, int]]:
+    from app.models.content import ReelStat
+
+    return {r.item_id: {"likes": r.likes, "views": r.views} for r in db.query(ReelStat).all()}
+
+
+def bump_reel(db: Session, item_id: str, *, likes: int = 0, views: int = 0) -> dict[str, int]:
+    """Add to a published reel's counters (likes may go down by one, never below 0)."""
+    from sqlalchemy import update
+
+    from app.models.content import ReelStat
+
+    item = db.get(ContentItem, item_id)
+    if item is None or item.collection != "reels" or not item.published:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Reel not found.")
+    if db.get(ReelStat, item_id) is None:
+        db.add(ReelStat(item_id=item_id, likes=0, views=0))
+        db.flush()
+    db.execute(
+        update(ReelStat)
+        .where(ReelStat.item_id == item_id)
+        .values(likes=func.greatest(ReelStat.likes + likes, 0), views=ReelStat.views + views)
+    )
+    db.commit()
+    row = db.get(ReelStat, item_id)
+    db.refresh(row)
+    return {"likes": row.likes, "views": row.views}

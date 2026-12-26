@@ -11,9 +11,13 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://i.ytimg.com https://*.public.blob.vercel-storage.com",
+  // Reels: uploaded videos (Vercel Blob) and YouTube / Instagram players.
+  "media-src 'self' blob: https://*.public.blob.vercel-storage.com",
+  "frame-src https://www.youtube-nocookie.com https://www.instagram.com",
   "font-src 'self' data:",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  // vercel.com: the admin uploads reel videos straight to Vercel Blob.
+  `connect-src 'self' https://vercel.com https://*.public.blob.vercel-storage.com${isDev ? " ws: wss:" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -63,6 +67,9 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // 90 keeps the text in the home slider artwork crisp.
     qualities: [75, 90],
+    remotePatterns: [
+      { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
+    ],
   },
   async headers() {
     return [

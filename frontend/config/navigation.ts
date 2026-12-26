@@ -60,6 +60,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { label: "All Services", href: "/services" },
       { label: "Our Work", href: "/templates" },
       { label: "Gallery", href: "/gallery" },
+      { label: "Reels", href: "/reels" },
       { label: "Free Consultation", href: "/build-your-proposal" },
     ],
   },

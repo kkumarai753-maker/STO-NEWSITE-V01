@@ -1,7 +1,10 @@
 """Website content the Next.js server reads (published entries only) and uploaded
 images. Every route needs the X-API-Key header; the website proxies images."""
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Response
+from pydantic import BaseModel
 
 from app.api.deps import DbSession
 from app.core.security import require_api_key
@@ -34,3 +37,22 @@ def read_media(media_id: str, db: DbSession):
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+class ReelLike(BaseModel):
+    delta: Literal[1, -1] = 1
+
+
+@router.get("/content/reels/stats")
+def read_reel_stats(db: DbSession) -> dict[str, dict[str, int]]:
+    return content_service.reel_stats(db)
+
+
+@router.post("/content/reels/{item_id}/like")
+def like_reel(item_id: str, body: ReelLike, db: DbSession) -> dict[str, int]:
+    return content_service.bump_reel(db, item_id, likes=body.delta)
+
+
+@router.post("/content/reels/{item_id}/view")
+def view_reel(item_id: str, db: DbSession) -> dict[str, int]:
+    return content_service.bump_reel(db, item_id, views=1)

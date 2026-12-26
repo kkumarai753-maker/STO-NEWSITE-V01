@@ -212,7 +212,7 @@ class Choice(Doc):
 class FeedbackPage(Doc):
     """Wording of the client feedback form and its thank-you screen."""
 
-    banner_image: Image = "/images/feedback/feedback-banner.webp"
+    banner_image: Image = ""
     banner_alt: Text = "Your feedback matters: Sunrise Tech Origin"
     kicker: Text = "Your feedback"
     title: Required = "How did we do?"
@@ -235,6 +235,21 @@ class FeedbackPage(Doc):
     social_text: Text = "Offers, festival greetings and our latest work, first on our social pages."
 
 
+class ReelsSettings(Doc):
+    """Texts of the reels row on the home page and the /reels page."""
+
+    kicker: Text = "Sunrise reels"
+    title: Required = "Our work, in 30 seconds"
+    intro: Text = "Client launches, festival greetings and quick tips. Tap a reel to watch."
+    home_button: Text = "See all reels"
+    home_count: int = Field(5, ge=1, le=12)
+    page_name: Required = "sunrisetechorigin"
+    page_bio: Text = "We help small businesses build their complete digital presence."
+    follow_label: Text = "Follow on Instagram"
+    quote_label: Text = "Get a quote"
+    quote_link: Link = "/contact"
+
+
 SETTINGS: dict[str, type[Doc]] = {
     "business": BusinessInfo,
     "hero": HeroSettings,
@@ -244,6 +259,7 @@ SETTINGS: dict[str, type[Doc]] = {
     "happy_clients": HappyClientsSettings,
     "offers_section": OffersSettings,
     "feedback_page": FeedbackPage,
+    "reels_section": ReelsSettings,
 }
 
 
@@ -320,12 +336,44 @@ class OfferItem(Doc):
         return self
 
 
+VIDEO_HOSTS = ("youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "instagram.com", "www.instagram.com")
+REEL_CATEGORIES = ("Client work", "Offers", "Festivals", "Tips", "Events", "Demos", "Behind the scenes")
+
+
+def _video_link(value: str) -> str:
+    """An uploaded video (Vercel Blob), a built-in video (/videos/...), or a YouTube /
+    Instagram link. Nothing else is embedded."""
+    from urllib.parse import urlsplit
+
+    if value.startswith("/videos/") and ".." not in value and "//" not in value:
+        return value
+    parts = urlsplit(value)
+    host = (parts.hostname or "").lower()
+    if parts.scheme == "https" and (host.endswith(".public.blob.vercel-storage.com") or host in VIDEO_HOSTS):
+        return value
+    raise ValueError("Upload a video, or paste a YouTube Shorts or Instagram reel link.")
+
+
+VideoLink = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500), AfterValidator(_video_link)]
+
+
+class ReelItem(Doc):
+    video: VideoLink
+    cover: Image = ""
+    caption: Required
+    category: Literal[REEL_CATEGORIES] = "Client work"  # type: ignore[valid-type]
+    button_label: Text = ""
+    button_link: Link = ""
+    home: bool = True
+
+
 COLLECTIONS: dict[str, type[Doc]] = {
     "gallery": GalleryItem,
     "blog": BlogPost,
     "faq": FaqItem,
     "testimonials": Testimonial,
     "offers": OfferItem,
+    "reels": ReelItem,
 }
 
 

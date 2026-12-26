@@ -33,8 +33,20 @@ export const builtInSettings: Settings = {
     max_items: 6,
   },
   offers_section: { kicker: "Offers & events", title: "What's new at Sunrise" },
+  reels_section: {
+    kicker: "Sunrise reels",
+    title: "Our work, in 30 seconds",
+    intro: "Client launches, festival greetings and quick tips. Tap a reel to watch.",
+    home_button: "See all reels",
+    home_count: 5,
+    page_name: "sunrisetechorigin",
+    page_bio: "We help small businesses build their complete digital presence.",
+    follow_label: "Follow on Instagram",
+    quote_label: "Get a quote",
+    quote_link: "/contact",
+  },
   feedback_page: {
-    banner_image: "/images/feedback/feedback-banner.webp",
+    banner_image: "",
     banner_alt: "Your feedback matters: Sunrise Tech Origin",
     kicker: "Your feedback",
     title: "How did we do?",
@@ -125,6 +137,40 @@ export const builtInCollections: { [K in CollectionKey]: Entry<K>[] } = {
   faq,
   testimonials: [],
   offers: [],
+  // The first reels, shipped with the site. Once reels are saved in the admin
+  // (or these are copied in there), the saved ones are shown instead.
+  reels: [
+    {
+      id: "builtin-reel-1",
+      video: "/videos/reels/website-offer.mp4",
+      cover: "/videos/reels/website-offer.webp",
+      caption: "Great business idea, limited budget? Website development starting at ₹6,999.",
+      category: "Offers",
+      button_label: "Get a quote",
+      button_link: "/contact",
+      home: true,
+    },
+    {
+      id: "builtin-reel-2",
+      video: "/videos/reels/cafe-chat.mp4",
+      cover: "/videos/reels/cafe-chat.webp",
+      caption: "Talking business over chai: how we plan a client's digital presence.",
+      category: "Behind the scenes",
+      button_label: "",
+      button_link: "",
+      home: true,
+    },
+    {
+      id: "builtin-reel-3",
+      video: "/videos/reels/hello-from-sunrise.mp4",
+      cover: "/videos/reels/hello-from-sunrise.webp",
+      caption: "A quick hello from the Sunrise Tech Origin team.",
+      category: "Behind the scenes",
+      button_label: "Talk to us",
+      button_link: "/contact",
+      home: true,
+    },
+  ],
 };
 
 export function builtInSetting<K extends SettingKey>(key: K): Settings[K] {

@@ -189,3 +189,23 @@ def test_feedback_details_saved_and_published_as_testimonial(admin_client):
 
     too_many = {f"k{i}": "x" for i in range(25)}
     assert admin_client.post(f"{API}/contacts", json={**base, "details": too_many}).status_code == 422
+
+
+def test_reels_validated_and_counted(admin_client):
+    url = f"{API}/admin/collections/reels"
+    blob = "https://abc123.public.blob.vercel-storage.com/reels/launch.mp4"
+    for video in (blob, "https://www.youtube.com/shorts/abc123", "https://www.instagram.com/reel/XYZ/", "/videos/reels/a.mp4"):
+        assert admin_client.post(url, json={"data": {"video": video, "caption": "Launch"}}).status_code in (200, 201)
+    for video in ("https://evil.example.com/x.mp4", "http://youtu.be/abc", "javascript:alert(1)", "", "/videos/../etc", "/media/x"):
+        assert admin_client.post(url, json={"data": {"video": video, "caption": "x"}}).status_code == 422
+    assert admin_client.post(url, json={"data": {"video": blob, "caption": "x", "category": "Party"}}).status_code == 422
+
+    reel = admin_client.get(f"{API}/content/collections/reels").json()[0]["id"]
+    assert admin_client.post(f"{API}/content/reels/{reel}/view").json() == {"likes": 0, "views": 1}
+    assert admin_client.post(f"{API}/content/reels/{reel}/like", json={"delta": 1}).json()["likes"] == 1
+    assert admin_client.post(f"{API}/content/reels/{reel}/like", json={"delta": -1}).json()["likes"] == 0
+    assert admin_client.post(f"{API}/content/reels/{reel}/like", json={"delta": -1}).json()["likes"] == 0
+    assert admin_client.post(f"{API}/content/reels/{reel}/like", json={"delta": 5}).status_code == 422
+    assert admin_client.get(f"{API}/content/reels/stats").json()[reel] == {"likes": 0, "views": 1}
+    assert admin_client.post(f"{API}/content/reels/nope/view").status_code == 404
+    assert admin_client.post(f"{API}/admin/settings/reels_section", json={"title": "Reels"}).status_code == 200

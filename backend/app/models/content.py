@@ -82,3 +82,12 @@ class ContactNote(Base):
     body: Mapped[str] = mapped_column(Text)
     author: Mapped[str] = mapped_column(String(100), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ReelStat(Base):
+    """Likes and views of a reel (a "reels" content item)."""
+
+    __tablename__ = "reel_stats"
+    item_id: Mapped[str] = mapped_column(String(24), ForeignKey("content_items.id", ondelete="CASCADE"), primary_key=True)
+    likes: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    views: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
