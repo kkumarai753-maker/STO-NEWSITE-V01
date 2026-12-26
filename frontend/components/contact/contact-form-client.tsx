@@ -417,7 +417,7 @@ export function ContactFormClient({
       <fieldset disabled={pending} className="relative z-1">
         <legend className="sr-only">Send us a message</legend>
 
-        <Chapter index="01" title="Who should we reply to?">
+        <Chapter index="01" title={settings.details_heading || "Your contact details"}>
           <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
             <LineField
               id={id("name")}

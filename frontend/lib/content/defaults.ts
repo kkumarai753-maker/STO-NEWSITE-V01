@@ -55,6 +55,7 @@ export const builtInSettings: Settings = {
   },
   forms: {
     topics: serviceCategories.map((c) => ({ label: c.name })),
+    details_heading: "Your contact details",
     contact_heading: "What can we help with?",
     contact_intro: "Pick any that apply",
     message_label: "Your idea, goal or problem",

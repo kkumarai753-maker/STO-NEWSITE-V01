@@ -468,6 +468,7 @@ export const sections: Section[] = [
       "Wording and choices of the enquiry form on the contact page, home page and proposal page. Name, email, phone and message are always asked.",
     preview: "/contact",
     fields: [
+      { name: "details_heading", label: "Contact details heading", type: "text", placeholder: "Your contact details", hint: "Shown above name, email and phone." },
       { name: "contact_heading", label: "Topics question", type: "text", placeholder: "What can we help with?" },
       { name: "contact_intro", label: "Topics note", type: "text", placeholder: "Pick any that apply" },
       {

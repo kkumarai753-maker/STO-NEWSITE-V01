@@ -85,6 +85,7 @@ class FormSettings(Doc):
     every submission still reaches the admin in the same shape)."""
 
     topics: list[FormTopic] = Field(default_factory=list, max_length=20)
+    details_heading: Text = ""
     contact_heading: Text = ""
     contact_intro: Text = ""
     message_label: Text = ""

@@ -40,6 +40,8 @@ export type HeroSettings = { slides: HeroSlide[]; seconds: number };
 
 export type FormSettings = {
   topics: { label: string }[];
+  /** Heading above name, email and phone. */
+  details_heading: string;
   contact_heading: string;
   contact_intro: string;
   message_label: string;
