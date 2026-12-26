@@ -26,6 +26,9 @@ class Settings(BaseSettings):
 
     # How long an admin dashboard sign-in lasts.
     admin_session_hours: int = Field(default=12, ge=1, le=24 * 30)
+    # "Forgot password" links: where they point and how long they work.
+    admin_reset_url: str = "https://sunrisetechorigin.com/admin/reset-password"
+    admin_reset_minutes: int = Field(default=30, ge=5, le=24 * 60)
 
     # IANA time zone that defines "today" and "this month" on the dashboard.
     timezone: str = "Asia/Kolkata"

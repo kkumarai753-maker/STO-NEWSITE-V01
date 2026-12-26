@@ -15,10 +15,13 @@ import {
   changePasswordFields,
   changePasswordSchema,
   fieldErrorsOf,
+  forgotPasswordSchema,
   loginSchema,
   readFields,
+  resetPasswordSchema,
   type ChangePasswordField,
   type LoginField,
+  type ResetPasswordField,
 } from "@/lib/validation/admin";
 
 export type LoginState = {
@@ -33,6 +36,17 @@ export type ChangePasswordState = {
   message?: string;
   fieldErrors?: Partial<Record<ChangePasswordField, string>>;
 };
+
+export type ForgotPasswordState = { status: "idle" | "sent" | "error"; message?: string; email?: string };
+
+export type ResetPasswordState = {
+  status: "idle" | "error";
+  message?: string;
+  fieldErrors?: Partial<Record<ResetPasswordField, string>>;
+};
+
+/** 5 reset emails per 15 minutes per client. */
+const resetLimiter = createRateLimiter({ limit: 5, windowMs: 15 * 60 * 1000 });
 
 /** 10 sign-in attempts per 15 minutes per client. */
 const loginLimiter = createRateLimiter({ limit: 10, windowMs: 15 * 60 * 1000 });
@@ -74,6 +88,59 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   await setSessionCookie(res.data.token, res.data.expires_at);
   redirect(safeAdminPath(formData.get("next")));
+}
+
+export async function requestPasswordReset(
+  _prev: ForgotPasswordState,
+  formData: FormData,
+): Promise<ForgotPasswordState> {
+  const input = readFields(formData, ["email"] as const, ["email"]);
+  const parsed = forgotPasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    return { status: "error", message: "Please enter a valid email address.", email: input.email };
+  }
+  const rate = resetLimiter(clientKeyFromHeaders(await headers()));
+  if (!rate.allowed) {
+    return {
+      status: "error",
+      message: `Too many requests. Please try again in ${Math.ceil(rate.retryAfterSeconds / 60)} minute(s).`,
+      email: input.email,
+    };
+  }
+  const res = await adminRequest("/auth/forgot-password", { method: "POST", body: parsed.data });
+  if (!res.ok) return { status: "error", message: UNAVAILABLE, email: input.email };
+  // Same answer whether or not the address is an admin's.
+  return { status: "sent", email: parsed.data.email };
+}
+
+export async function resetPassword(_prev: ResetPasswordState, formData: FormData): Promise<ResetPasswordState> {
+  const token = String(formData.get("token") ?? "");
+  const parsed = resetPasswordSchema.safeParse(readFields(formData, ["newPassword", "confirmPassword"] as const));
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Please correct the highlighted fields.",
+      fieldErrors: fieldErrorsOf<ResetPasswordField>(parsed.error.issues),
+    };
+  }
+  const res = await adminRequest("/auth/reset-password", {
+    method: "POST",
+    body: { token, new_password: parsed.data.newPassword },
+  });
+  if (!res.ok) {
+    if (res.reason === "invalid") {
+      return {
+        status: "error",
+        message:
+          res.status === 400
+            ? "This reset link is invalid or has expired. Please request a new one."
+            : (res.message ?? "Please check the new password."),
+      };
+    }
+    return { status: "error", message: UNAVAILABLE };
+  }
+  await clearSessionCookie();
+  redirect("/admin/login?reason=password-reset");
 }
 
 export async function logout() {

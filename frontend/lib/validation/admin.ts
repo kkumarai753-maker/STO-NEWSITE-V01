@@ -49,6 +49,31 @@ export const changePasswordSchema = z
     }),
   );
 
+export const forgotPasswordSchema = z.object({ email: loginSchema.shape.email });
+
+const newPasswordRules = z
+  .string()
+  .check(
+    z.minLength(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters.`),
+    z.maxLength(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters.`),
+    z.regex(/[A-Za-z]/, "Include at least one letter."),
+    z.regex(/\d/, "Include at least one number."),
+  );
+
+export const resetPasswordSchema = z
+  .object({
+    newPassword: newPasswordRules,
+    confirmPassword: z.string().check(z.minLength(1, "Please confirm the new password.")),
+  })
+  .check(
+    z.refine((v) => v.newPassword === v.confirmPassword, {
+      message: "The passwords don't match.",
+      path: ["confirmPassword"],
+    }),
+  );
+
+export type ResetPasswordField = keyof z.infer<typeof resetPasswordSchema>;
+
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type ChangePasswordField = keyof ChangePasswordInput;
 export const changePasswordFields = [

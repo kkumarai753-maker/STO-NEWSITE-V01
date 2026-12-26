@@ -4,6 +4,7 @@
  * Admin sign-in form. Why client: instant validation and pending/error states.
  * The Server Action re-validates, rate-limits and sets the session cookie.
  */
+import Link from "next/link";
 import { useActionState, useId, useState } from "react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { login, type LoginState } from "@/app/actions/admin";
@@ -91,6 +92,12 @@ export function LoginForm({ next }: { next?: string }) {
           </>
         )}
       </button>
+      <Link
+        href="/admin/forgot-password"
+        className="mx-auto text-sm text-text-muted underline-offset-4 transition-colors hover:text-text hover:underline"
+      >
+        Forgot password?
+      </Link>
       <p className="sr-only" aria-live="polite">
         {pending ? "Signing in" : ""}
       </p>

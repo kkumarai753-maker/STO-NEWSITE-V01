@@ -134,3 +134,44 @@ def test_admin_can_change_status_and_delete(client, admin_client):
     assert admin_client.post(f"{url}/delete").status_code == 204
     assert admin_client.post(f"{url}/delete").status_code == 404
     assert admin_client.post("/api/v1/admin/contacts/999999/status", json={"status": "closed"}).status_code == 404
+
+
+def test_forgot_password_emails_a_link_and_reset_works_once(admin_client, engine, monkeypatch):
+    from app.db import session as db_session
+    from app.services import mailer
+
+    sent = []
+    monkeypatch.setattr(mailer, "send_email", lambda **kw: sent.append(kw) or True)
+    monkeypatch.setattr(db_session, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    base = "/api/v1/admin/auth"
+
+    # Unknown address: same answer, no email.
+    assert admin_client.post(f"{base}/forgot-password", json={"email": "nobody@example.com"}).status_code == 202
+    assert sent == []
+
+    assert admin_client.post(f"{base}/forgot-password", json={"email": " ADMIN@example.com"}).status_code == 202
+    assert len(sent) == 1 and sent[0]["to"] == ADMIN_EMAIL
+    link = next(line for line in sent[0]["text"].splitlines() if "token=" in line)
+    token = link.split("token=", 1)[1]
+
+    assert admin_client.post(f"{base}/reset-password", json={"token": token, "new_password": "weakpass"}).status_code == 422
+    assert admin_client.post(f"{base}/reset-password", json={"token": token + "x", "new_password": "fresh-pass-42"}).status_code == 400
+    assert admin_client.post(f"{base}/reset-password", json={"token": token, "new_password": "fresh-pass-42"}).status_code == 204
+
+    # Old sessions are signed out, the new password works, the old one and the link no longer do.
+    assert admin_client.get(f"{base}/me").status_code == 401
+    assert admin_client.post(LOGIN, json={"email": ADMIN_EMAIL, "password": "fresh-pass-42"}).status_code == 200
+    assert admin_client.post(LOGIN, json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD}).status_code == 401
+    again = admin_client.post(f"{base}/reset-password", json={"token": token, "new_password": "another-pass-7"})
+    assert again.status_code == 400
+
+
+def test_reset_link_expires(admin_client, engine):
+    from app.models.admin import AdminUser
+    from app.services import admin_service
+
+    with sessionmaker(bind=engine)() as db:
+        admin = db.query(AdminUser).one()
+        old = admin_service.make_reset_token(admin, now=datetime.now(timezone.utc) - timedelta(hours=2))
+    res = admin_client.post("/api/v1/admin/auth/reset-password", json={"token": old, "new_password": "fresh-pass-42"})
+    assert res.status_code == 400

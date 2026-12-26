@@ -4,13 +4,22 @@ Every route needs the X-API-Key header (only the Next.js server has it); all
 routes except login also need an admin session token.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 
 from app.api.deps import CurrentAdminSession, DbSession
 from app.core.passwords import verify_password
 from app.core.security import require_api_key
 from app.models.contact import ContactStatus
-from app.schemas.admin import AdminMe, AdminRead, ChangePasswordRequest, DashboardStats, LoginRequest, LoginResponse
+from app.schemas.admin import (
+    AdminMe,
+    AdminRead,
+    ChangePasswordRequest,
+    DashboardStats,
+    ForgotPasswordRequest,
+    LoginRequest,
+    LoginResponse,
+    ResetPasswordRequest,
+)
 from app.schemas.contact import ContactList, ContactRead, ContactUpdate
 from app.schemas.content import NoteCreate, NoteRead, ReplyCreate
 from app.services import admin_service, contact_service, mailer
@@ -26,6 +35,24 @@ def login(payload: LoginRequest, db: DbSession):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Incorrect email or password.")
     token, session = admin_service.create_session(db, admin)
     return LoginResponse(token=token, expires_at=session.expires_at, admin=AdminRead.model_validate(admin))
+
+
+@router.post("/auth/forgot-password", status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(payload: ForgotPasswordRequest, db: DbSession, background: BackgroundTasks):
+    """Email a reset link to the admin. Same answer whether or not the address exists."""
+    admin = admin_service.get_admin_by_email(db, payload.email)
+    if admin is not None and admin.is_active:
+        background.add_task(admin_service.send_reset_email, admin.id)
+    return {"detail": "If that email belongs to an admin, a reset link is on its way."}
+
+
+@router.post("/auth/reset-password", status_code=status.HTTP_204_NO_CONTENT)
+def reset_password(payload: ResetPasswordRequest, db: DbSession):
+    admin = admin_service.admin_for_reset_token(db, payload.token)
+    if admin is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "This reset link is invalid or has expired. Please request a new one.")
+    admin_service.reset_password(db, admin, payload.new_password)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)

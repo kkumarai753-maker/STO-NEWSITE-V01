@@ -19,8 +19,11 @@ export function proxy(request: NextRequest) {
  * The cookie is only verified with the backend in the pages themselves
  * (lib/server/admin-session.ts), so this never touches the database.
  */
+/** Admin pages that work without signing in. */
+const PUBLIC_ADMIN_PAGES = new Set(["/admin/login", "/admin/forgot-password", "/admin/reset-password"]);
+
 function adminGate(request: NextRequest, pathname: string, search: string) {
-  if (pathname === "/admin/login" || request.cookies.has(ADMIN_COOKIE)) return NextResponse.next();
+  if (PUBLIC_ADMIN_PAGES.has(pathname) || request.cookies.has(ADMIN_COOKIE)) return NextResponse.next();
 
   const url = new URL("/admin/login", request.url);
   if (pathname !== "/admin") url.searchParams.set("next", `${pathname}${search}`);

@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Sign in" };
 const notices = {
   expired: { tone: "info", text: "Your session has expired. Please sign in again." },
   "signed-out": { tone: "success", text: "You've been signed out." },
+  "password-reset": { tone: "success", text: "Your password has been reset. Sign in with your new password." },
 } as const;
 
 export default async function AdminLoginPage({ searchParams }: PageProps<"/admin/login">) {
