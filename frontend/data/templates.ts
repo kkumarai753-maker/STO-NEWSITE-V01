@@ -37,7 +37,7 @@ export const templates = [
   },
 ] as const;
 
-/** Live projects, checked 9 December 2026. Website cards show real screenshots of
+/** Built-in live projects (the admin can replace them under Website content → Our live work). Checked 9 December 2026; news and pharmacy demos added 30 December 2026. Website cards show real screenshots of
  * the live home page. Software cards show the app itself: the two CRM screenshots
  * were taken on a local copy filled with invented sample data, never client data. */
 export type WorkGroup = "Websites" | "AI products" | "Business software";
@@ -70,6 +70,30 @@ export const liveDemos: LiveDemo[] = [
     imageAlt: "Second Beginning home page: 'Your best chapter begins here' over a photo of members celebrating.",
     badge: "Client website",
     highlights: ["Admin panel", "Installable app", "Events"],
+  },
+  {
+    id: "atoz-news24",
+    name: "A to Z Breaking News 24",
+    group: "Websites",
+    category: "News portal",
+    description: "A news portal for Nagpur and Maharashtra in Hindi, Marathi and English, with categories, search, live TV, weather and a form for readers to send news.",
+    url: "https://atoz-news24.kkumarai753.workers.dev/",
+    image: "/templates/live/atoz-news24.webp",
+    imageAlt: "A to Z Breaking News 24 home page: the Nagpur metro at dusk under the line 'Har pal ki khabar, aap tak', with the latest government updates beside it.",
+    badge: "Demo website",
+    highlights: ["Hindi · Marathi · English", "Live TV", "News search"],
+  },
+  {
+    id: "aapki-pharmacy",
+    name: "Aapki Pharmacy",
+    group: "Websites",
+    category: "Pharmacy & Healthcare",
+    description: "An online medical store: medicines by health need, prescription photo upload, cart and home delivery by pincode, with a pharmacist call before packing.",
+    url: "https://medical-demo-site.sunrie-tech-origin.workers.dev/",
+    image: "/templates/live/aapki-pharmacy.webp",
+    imageAlt: "Aapki Pharmacy home page: 'Have a prescription? Send us the photo.' beside a pharmacist taking medicine off a shelf.",
+    badge: "Demo website",
+    highlights: ["Prescription upload", "Cart", "Home delivery"],
   },
   {
     id: "growth-partners",

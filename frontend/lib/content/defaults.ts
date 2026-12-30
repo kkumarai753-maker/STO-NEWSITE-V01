@@ -2,6 +2,7 @@ import { siteConfig } from "@/config/site";
 import { articles } from "@/data/blog";
 import { faqs } from "@/data/faq";
 import { galleryItems } from "@/data/gallery";
+import { liveDemos } from "@/data/templates";
 import { builtInHero } from "@/data/hero";
 import { builtInHomeServices } from "@/data/home-services";
 import { serviceCategories } from "@/data/service-categories";
@@ -111,6 +112,20 @@ const gallery: Entry<"gallery">[] = galleryItems.map((g) => ({
   login: Boolean(g.login),
 }));
 
+const live_demos: Entry<"live_demos">[] = liveDemos.map((d) => ({
+  id: `builtin-${d.id}`,
+  name: d.name,
+  group: d.group,
+  category: d.category,
+  description: d.description,
+  url: d.url,
+  image: d.image ?? "",
+  image_alt: d.imageAlt,
+  badge: d.badge ?? "",
+  highlights: (d.highlights ?? []).join(", "),
+  login: Boolean(d.login),
+}));
+
 const blog: Entry<"blog">[] = articles.map((a) => ({
   id: a.slug,
   slug: a.slug,
@@ -133,6 +148,7 @@ const faq: Entry<"faq">[] = faqs.map((f) => ({
 /** Built-in testimonials are placeholders and never shown, so the fallback is empty. */
 export const builtInCollections: { [K in CollectionKey]: Entry<K>[] } = {
   gallery,
+  live_demos,
   blog,
   faq,
   testimonials: [],

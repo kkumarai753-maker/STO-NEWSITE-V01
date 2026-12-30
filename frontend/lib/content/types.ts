@@ -260,6 +260,27 @@ export type ReelsSettings = {
   quote_link: string;
 };
 
+export const WORK_GROUPS = ["Websites", "AI products", "Business software"] as const;
+export type WorkGroup = (typeof WORK_GROUPS)[number];
+
+/** A live project card in "Our work, live on the web" (home page and /templates). */
+export type LiveDemoDoc = {
+  name: string;
+  group: WorkGroup;
+  category: string;
+  description: string;
+  url: string;
+  /** Screenshot; empty shows a branded panel with the highlights. */
+  image: string;
+  image_alt: string;
+  /** Small tag, e.g. "Client website" or "Demo website". */
+  badge: string;
+  /** Up to three short feature chips, separated by commas. */
+  highlights: string;
+  /** The live link opens a sign-in page. */
+  login: boolean;
+};
+
 export type Collections = {
   gallery: GalleryDoc;
   blog: BlogDoc;
@@ -267,6 +288,7 @@ export type Collections = {
   testimonials: TestimonialDoc;
   offers: OfferDoc;
   reels: ReelDoc;
+  live_demos: LiveDemoDoc;
 };
 export type CollectionKey = keyof Collections;
 

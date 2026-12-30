@@ -4,19 +4,30 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Bot, LayoutDashboard, Lock, Monitor } from "lucide-react";
-import { liveDemos, workGroups, type LiveDemo, type WorkGroup } from "@/data/templates";
+import { WORK_GROUPS as workGroups, type Entry, type WorkGroup } from "@/lib/content/types";
 import { SunMark } from "@/components/brand/logo";
 
 const groupIcon = { Websites: Monitor, "AI products": Bot, "Business software": LayoutDashboard } as const;
 
+type LiveDemo = Entry<"live_demos">;
+
 function host(url: string) {
-  return new URL(url).host;
+  try {
+    return new URL(url).host;
+  } catch {
+    return "sunrisetechorigin.com";
+  }
+}
+
+function chips(highlights: string) {
+  return highlights.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 3);
 }
 
 /** One project, drawn as a small browser window around a real screenshot. */
 function WorkCard({ demo, label }: { demo: LiveDemo; label: string }) {
-  const Icon = groupIcon[demo.group];
+  const Icon = groupIcon[demo.group] ?? Monitor;
   const locked = Boolean(demo.login);
+  const highlights = chips(demo.highlights);
   return (
     <div data-tilt="" data-demo-card role="group" aria-roledescription="slide" aria-label={label} className="tilt-3d website-demo-card group relative flex flex-col overflow-hidden rounded-2xl border border-[#bdd4ff] bg-white">
       <div className="flex items-center gap-2 border-b border-[#dbe7fb] bg-[#f3f7fe] px-3 py-2" aria-hidden>
@@ -35,7 +46,7 @@ function WorkCard({ demo, label }: { demo: LiveDemo; label: string }) {
             <SunMark className="h-10" />
             <span className="text-base font-semibold text-white">{demo.name}</span>
             <span className="flex flex-wrap justify-center gap-1.5">
-              {demo.highlights?.map((item) => <span key={item} className="rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] text-[#e4eeff]">{item}</span>)}
+              {highlights.map((item) => <span key={item} className="rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] text-[#e4eeff]">{item}</span>)}
             </span>
           </span>
         )}
@@ -47,9 +58,9 @@ function WorkCard({ demo, label }: { demo: LiveDemo; label: string }) {
         </p>
         <h3 className="mt-2 text-lg font-semibold leading-snug tracking-tight text-text">{demo.name}</h3>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-text-muted">{demo.description}</p>
-        {demo.image && demo.highlights?.length ? (
+        {demo.image && highlights.length ? (
           <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Highlights">
-            {demo.highlights.map((item) => <li key={item} className="rounded-full bg-[#eaf3ff] px-2.5 py-1 text-[11px] text-[#1f4f8f]">{item}</li>)}
+            {highlights.map((item) => <li key={item} className="rounded-full bg-[#eaf3ff] px-2.5 py-1 text-[11px] text-[#1f4f8f]">{item}</li>)}
           </ul>
         ) : null}
         <a href={demo.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${demo.name} (opens in a new tab)`} className="mt-4 inline-flex min-h-11 items-center justify-between gap-3 rounded-xl border border-primary/30 px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
@@ -60,12 +71,12 @@ function WorkCard({ demo, label }: { demo: LiveDemo; label: string }) {
   );
 }
 
-export function TemplateGallery({ standalone = false }: { standalone?: boolean }) {
+export function TemplateGallery({ demos, standalone = false }: { demos: LiveDemo[]; standalone?: boolean }) {
   const [filter, setFilter] = useState<"All" | WorkGroup>("All");
   const [edges, setEdges] = useState({ start: true, end: false });
   const track = useRef<HTMLDivElement>(null);
-  const visible = filter === "All" ? liveDemos : liveDemos.filter((demo) => demo.group === filter);
-  const count = (group: WorkGroup) => liveDemos.filter((demo) => demo.group === group).length;
+  const visible = filter === "All" ? demos : demos.filter((demo) => demo.group === filter);
+  const count = (group: WorkGroup) => demos.filter((demo) => demo.group === group).length;
 
   useEffect(() => {
     const element = track.current;
@@ -131,7 +142,7 @@ export function TemplateGallery({ standalone = false }: { standalone?: boolean }
         <div className="demo-category-filters mt-6" role="group" aria-label="Filter projects">
           {(["All", ...workGroups] as const).map((group) => (
             <button key={group} type="button" onClick={() => setFilter(group)} aria-pressed={filter === group} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-xs font-medium transition-colors ${filter === group ? "border-primary bg-primary text-white" : "border-line-strong bg-white text-text-muted hover:border-primary"}`}>
-              {group} <span className="opacity-70">({group === "All" ? liveDemos.length : count(group)})</span>
+              {group} <span className="opacity-70">({group === "All" ? demos.length : count(group)})</span>
             </button>
           ))}
         </div>

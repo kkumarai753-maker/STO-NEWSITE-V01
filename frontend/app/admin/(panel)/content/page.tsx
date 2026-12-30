@@ -21,6 +21,7 @@ const HUB = [
   "testimonials",
   "happy_clients",
   "feedback_page",
+  "live_demos",
   "gallery",
   "blog",
   "faq",

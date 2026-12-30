@@ -367,6 +367,22 @@ class ReelItem(Doc):
     home: bool = True
 
 
+class LiveDemo(Doc):
+    """A live project card in "Our work, live on the web" (home page and /templates)."""
+
+    name: Required
+    group: Literal["Websites", "AI products", "Business software"]
+    category: Required
+    description: Annotated[Text, StringConstraints(min_length=1)]
+    url: Annotated[Link, StringConstraints(min_length=1)]
+    image: Image = ""
+    image_alt: Text = ""
+    badge: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] = ""
+    # Up to three short feature chips, separated by commas.
+    highlights: Text = ""
+    login: bool = False
+
+
 COLLECTIONS: dict[str, type[Doc]] = {
     "gallery": GalleryItem,
     "blog": BlogPost,
@@ -374,6 +390,7 @@ COLLECTIONS: dict[str, type[Doc]] = {
     "testimonials": Testimonial,
     "offers": OfferItem,
     "reels": ReelItem,
+    "live_demos": LiveDemo,
 }
 
 

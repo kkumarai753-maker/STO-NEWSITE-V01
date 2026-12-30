@@ -209,3 +209,25 @@ def test_reels_validated_and_counted(admin_client):
     assert admin_client.get(f"{API}/content/reels/stats").json()[reel] == {"likes": 0, "views": 1}
     assert admin_client.post(f"{API}/content/reels/nope/view").status_code == 404
     assert admin_client.post(f"{API}/admin/settings/reels_section", json={"title": "Reels"}).status_code == 200
+
+
+def test_live_demos_are_validated(admin_client):
+    demo = {
+        "name": "Aapki Pharmacy",
+        "group": "Websites",
+        "category": "Pharmacy & Healthcare",
+        "description": "An online medical store with prescription upload.",
+        "url": "https://medical-demo-site.example.workers.dev/",
+        "image": "/templates/live/pharmacy.webp",
+        "image_alt": "Pharmacy home page",
+        "badge": "Demo website",
+        "highlights": "Prescription upload, Cart, Home delivery",
+        "login": False,
+    }
+    res = admin_client.post(f"{API}/admin/collections/live_demos", json={"data": demo})
+    assert res.status_code in (200, 201), res.text
+    public = admin_client.get(f"{API}/content/collections/live_demos").json()
+    assert any(item["data"]["name"] == "Aapki Pharmacy" for item in public)
+    assert admin_client.post(f"{API}/admin/collections/live_demos", json={"data": {**demo, "group": "Games"}}).status_code == 422
+    assert admin_client.post(f"{API}/admin/collections/live_demos", json={"data": {**demo, "url": "javascript:alert(1)"}}).status_code == 422
+    assert admin_client.post(f"{API}/admin/collections/live_demos", json={"data": {**demo, "url": ""}}).status_code == 422
