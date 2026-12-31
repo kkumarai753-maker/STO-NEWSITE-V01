@@ -6,6 +6,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { LogoFull } from "@/components/brand/logo";
 import { siteConfig } from "@/config/site";
 import { MobileMenu } from "./mobile-menu";
+import { RegionSwitcher } from "@/components/region/region-switcher";
 
 function subscribeToScroll(onChange: () => void) {
   window.addEventListener("scroll", onChange, { passive: true });
@@ -15,7 +16,7 @@ function subscribeToScroll(onChange: () => void) {
 const getScrolled = () => window.scrollY > 48;
 const getServerScrolled = () => false;
 
-export function Navbar({ strip }: { strip?: ReactNode }) {
+export function Navbar({ strip, arabic }: { strip?: ReactNode; /** Shows the country & language switcher; null hides it. */ arabic?: boolean | null }) {
   const pathname = usePathname();
   const scrolled = useSyncExternalStore(subscribeToScroll, getScrolled, getServerScrolled);
   const home = pathname === "/";
@@ -35,7 +36,10 @@ export function Navbar({ strip }: { strip?: ReactNode }) {
       </a>
       {strip}
       <div className={`container-page flex h-[var(--nav-height)] items-center justify-between gap-6 ${home ? "flex-row-reverse" : ""}`}>
-        <MobileMenu transparent={transparent} />
+        <div className={`flex items-center gap-2.5 sm:gap-3 ${home ? "flex-row-reverse" : ""}`}>
+          <MobileMenu transparent={transparent} />
+          {arabic === null || arabic === undefined ? null : <RegionSwitcher arabicEnabled={arabic} transparent={transparent} />}
+        </div>
         <Link
           href="/"
           aria-label={`${siteConfig.name}, home`}

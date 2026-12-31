@@ -116,7 +116,7 @@ function categoryFields(opts: { photo?: string; photo2?: string; badge?: boolean
   if (opts.photo) fields.push({ name: "photo", label: opts.photo, type: "image", wide: true });
   if (opts.photo2) fields.push({ name: "photo_2", label: opts.photo2, type: "image", wide: true });
   if (opts.photo && !opts.photo2) fields.push({ name: "focus", label: "Photo focus", type: "focus" });
-  if (opts.badge) fields.push({ name: "badge", label: "Price tag on the photo", type: "text", placeholder: "From ₹6,999" });
+  if (opts.badge) fields.push({ name: "badge", label: "Price tag on the photo", type: "text", placeholder: "From ₹7,000" });
   if (opts.caption) fields.push({ name: "caption", label: "Text on the photo", type: "text", wide: true });
   fields.push(
     { name: "button", label: "Button text", type: "text" },
@@ -515,6 +515,37 @@ export const sections: Section[] = [
       { name: "home", label: "Show on the home page", type: "checkbox" },
       { name: "button_label", label: "Button text (optional)", type: "text", placeholder: "Claim offer" },
       { name: "button_link", label: "Button link", type: "url", placeholder: "/contact" },
+    ],
+  },
+  {
+    key: "international",
+    kind: "setting",
+    title: "International visitors (UAE, UK) & Arabic",
+    summary: "Country switcher, “Get a quote” instead of prices, and the Arabic version.",
+    description:
+      "The website picks the visitor's country from their location (India, UAE, UK or other) and they can change it with the switcher at the top. Outside India, prices are replaced by the quote text below and opening hours are shown in the visitor's own time.",
+    preview: "/",
+    fields: [
+      { name: "show_switcher", label: "Show the country & language switcher", type: "checkbox", wide: true },
+      { name: "arabic_enabled", label: "Offer the Arabic (العربية) version", type: "checkbox", wide: true },
+      { name: "quote_label", label: "Text instead of a price (English)", type: "text", required: true, placeholder: "Get a quote" },
+      { name: "quote_label_ar", label: "Text instead of a price (Arabic)", type: "text", required: true, placeholder: "اطلب عرض سعر" },
+    ],
+  },
+  {
+    key: "arabic_phrases",
+    kind: "collection",
+    title: "Arabic translations",
+    summary: "Add or correct the Arabic text shown to visitors who choose العربية.",
+    description:
+      "The website already has Arabic for its main pages. Add a line here to correct a translation or to translate new text: copy the English exactly as it appears on the website, then type the Arabic. Lines saved here replace the built-in ones.",
+    preview: "/",
+    titleField: "english",
+    subtitleField: "arabic",
+    blank: { english: "", arabic: "" },
+    fields: [
+      { name: "english", label: "English text (exactly as on the website)", type: "textarea", rows: 3, max: 4000, required: true, wide: true },
+      { name: "arabic", label: "Arabic", type: "textarea", rows: 3, max: 4000, required: true, wide: true },
     ],
   },
   {

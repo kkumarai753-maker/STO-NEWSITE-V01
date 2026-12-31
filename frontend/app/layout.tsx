@@ -17,6 +17,8 @@ import { getCollection, getSetting } from "@/lib/server/content";
 import { activeOffers } from "@/lib/content/offers";
 import { OfferStrip } from "@/components/offers/offer-strip";
 import { localBusinessJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { RegionEngine } from "@/components/region/region-engine";
+import { regionInitScript } from "@/lib/region";
 import "./globals.css";
 
 // Licensed fonts ship with the project: builds and first paint need no font CDN.
@@ -90,7 +92,7 @@ const STRIP_EXTENSION_ATTRS = `(function(){var a="fdprocessedid";function s(r){i
 const stripExtensionAttrs = process.env.NODE_ENV !== "production";
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [business, offers] = await Promise.all([getSetting("business"), getCollection("offers")]);
+  const [business, offers, intl] = await Promise.all([getSetting("business"), getCollection("offers"), getSetting("international")]);
   const banner = activeOffers(offers).find((o) => o.banner);
   return (
     <html
@@ -105,6 +107,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {stripExtensionAttrs ? <InlineScript html={STRIP_EXTENSION_ATTRS} /> : null}
         <InlineScript html={JS_FLAG} />
+        <InlineScript html={regionInitScript(intl.arabic_enabled)} />
         {showDesignLab ? <InlineScript html={INIT_SCRIPT} /> : null}
       </head>
       <body>
@@ -113,6 +116,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <JsonLd graph={[organizationJsonLd(business), localBusinessJsonLd(business), websiteJsonLd()]} />
           <SiteChrome>
             <Navbar
+              arabic={intl.show_switcher ? intl.arabic_enabled : null}
               strip={
                 banner ? (
                   <OfferStrip
@@ -133,6 +137,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <FloatingDock />
           </SiteChrome>
           <PageEffects />
+          <RegionEngine arabicEnabled={intl.arabic_enabled} quoteLabel={intl.quote_label} quoteLabelAr={intl.quote_label_ar} />
           {analyticsEnabled ? <Analytics /> : null}
           {showDesignLab ? (
             <SiteChrome>

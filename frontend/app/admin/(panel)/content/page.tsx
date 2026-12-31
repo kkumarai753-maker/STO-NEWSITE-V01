@@ -22,6 +22,8 @@ const HUB = [
   "happy_clients",
   "feedback_page",
   "live_demos",
+  "international",
+  "arabic_phrases",
   "gallery",
   "blog",
   "faq",

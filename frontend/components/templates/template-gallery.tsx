@@ -152,7 +152,7 @@ export function TemplateGallery({ demos, standalone = false }: { demos: LiveDemo
         </p>
 
         <div
-          ref={track}
+          data-ltr-track ref={track}
           id="website-demo-slider"
           role="region"
           aria-label={standalone ? "Live projects" : "Live projects — swipe or use the arrow buttons"}

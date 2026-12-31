@@ -137,8 +137,18 @@ export type Settings = {
   offers_section: OffersSettings;
   feedback_page: FeedbackPageSettings;
   reels_section: ReelsSettings;
+  international: InternationalSettings;
 };
 export type SettingKey = keyof Settings;
+
+/** Visitors from outside India: country switcher, price display and the Arabic version. */
+export type InternationalSettings = {
+  show_switcher: boolean;
+  arabic_enabled: boolean;
+  /** Shown instead of prices to visitors outside India. */
+  quote_label: string;
+  quote_label_ar: string;
+};
 
 export type GalleryKind = "Website templates" | "Software templates" | "Social media templates";
 
@@ -281,6 +291,9 @@ export type LiveDemoDoc = {
   login: boolean;
 };
 
+/** One Arabic translation: website text in English, exactly as shown, and its Arabic version. */
+export type ArabicPhraseDoc = { english: string; arabic: string };
+
 export type Collections = {
   gallery: GalleryDoc;
   blog: BlogDoc;
@@ -289,6 +302,7 @@ export type Collections = {
   offers: OfferDoc;
   reels: ReelDoc;
   live_demos: LiveDemoDoc;
+  arabic_phrases: ArabicPhraseDoc;
 };
 export type CollectionKey = keyof Collections;
 

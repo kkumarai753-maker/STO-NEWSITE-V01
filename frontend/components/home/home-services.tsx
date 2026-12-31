@@ -245,7 +245,7 @@ export async function HomeServices() {
             {website.label ? <p className="font-display text-sm font-bold text-[#FFB46B]">{website.label}</p> : null}
             <h3 className="mt-1.5 font-display text-[32px] leading-tight font-bold">{website.title}</h3>
             {website.badge ? (
-              <span className="mt-2.5 inline-block bg-[#F08A24] px-3 py-1.5 text-sm font-semibold">{website.badge}</span>
+              <span data-price={website.badge.includes("₹") ? "" : undefined} className="mt-2.5 inline-block bg-[#F08A24] px-3 py-1.5 text-sm font-semibold">{website.badge}</span>
             ) : null}
           </PhotoPanel>
           <div className="flex min-w-0 flex-[999_1_480px] flex-col py-2">
@@ -305,7 +305,7 @@ export async function HomeServices() {
               </div>
               <div className="flex flex-1 flex-col gap-[7px] bg-[#F5F8FD] p-2.5 text-[11px] leading-snug text-[#0B1533]">
                 <p className="self-start rounded-[12px_12px_12px_3px] border border-[#DCE6F7] bg-white px-2.5 py-2">Hi, I need a website for my salon.</p>
-                <p className="self-end rounded-[12px_12px_3px_12px] bg-[#0B1533] px-2.5 py-2 text-white">Great! A booking website starts at ₹6,999.</p>
+                <p data-price="Great! We'll send you a free quote." className="self-end rounded-[12px_12px_3px_12px] bg-[#0B1533] px-2.5 py-2 text-white">Great! A booking website starts at ₹7,000.</p>
                 <p className="self-end rounded-[12px_12px_3px_12px] bg-[#0B1533] px-2.5 py-2 text-white">Shall I book a free call?</p>
                 <p className="self-start rounded-[12px_12px_12px_3px] border border-[#DCE6F7] bg-white px-2.5 py-2">Yes, tomorrow 11 am.</p>
                 <p className="rounded-[10px] border border-[#F7D9B8] bg-[#FFF1E3] p-2 font-semibold text-[#B4600F]">✓ Call booked · Lead added to CRM</p>

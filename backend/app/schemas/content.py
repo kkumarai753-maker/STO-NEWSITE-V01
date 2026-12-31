@@ -250,6 +250,15 @@ class ReelsSettings(Doc):
     quote_link: Link = "/contact"
 
 
+class InternationalSettings(Doc):
+    """Visitors from outside India: country switcher, price display and the Arabic version."""
+
+    show_switcher: bool = True
+    arabic_enabled: bool = True
+    quote_label: Required = "Get a quote"
+    quote_label_ar: Required = "اطلب عرض سعر"
+
+
 SETTINGS: dict[str, type[Doc]] = {
     "business": BusinessInfo,
     "hero": HeroSettings,
@@ -260,6 +269,7 @@ SETTINGS: dict[str, type[Doc]] = {
     "offers_section": OffersSettings,
     "feedback_page": FeedbackPage,
     "reels_section": ReelsSettings,
+    "international": InternationalSettings,
 }
 
 
@@ -383,6 +393,16 @@ class LiveDemo(Doc):
     login: bool = False
 
 
+Translation = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+
+
+class ArabicPhrase(Doc):
+    """One Arabic translation: website text in English, exactly as shown, and its Arabic version."""
+
+    english: Translation
+    arabic: Translation
+
+
 COLLECTIONS: dict[str, type[Doc]] = {
     "gallery": GalleryItem,
     "blog": BlogPost,
@@ -391,6 +411,7 @@ COLLECTIONS: dict[str, type[Doc]] = {
     "offers": OfferItem,
     "reels": ReelItem,
     "live_demos": LiveDemo,
+    "arabic_phrases": ArabicPhrase,
 }
 
 

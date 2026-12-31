@@ -55,7 +55,7 @@ export function CaseStudyCarousel({
 
   return (
     <div>
-      <div className="container-page mt-10 flex justify-end gap-2">
+      <div data-slider-controls className="container-page mt-10 flex justify-end gap-2">
         <CarouselButton label="Previous case studies" disabled={!canPrev} onClick={() => scrollBy(-1)}>
           <ArrowLeft className="size-4" />
         </CarouselButton>
@@ -65,7 +65,7 @@ export function CaseStudyCarousel({
       </div>
 
       <ul
-        ref={scrollerRef}
+        data-ltr-track ref={scrollerRef}
         className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [scroll-padding-inline:max(1rem,calc((100vw-80rem)/2+2rem))] [padding-inline:max(1rem,calc((100vw-80rem)/2+2rem))]"
         aria-label="Case studies"
       >

@@ -75,7 +75,7 @@ export function CategorySections() {
             </button>
           </div>
         </div>
-        <div ref={track} id="service-category-slider" role="region" aria-label="Service categories — swipe or use the arrow buttons" tabIndex={0} data-reveal="3d" className="service-category-slider mt-7">
+        <div data-ltr-track ref={track} id="service-category-slider" role="region" aria-label="Service categories — swipe or use the arrow buttons" tabIndex={0} data-reveal="3d" className="service-category-slider mt-7">
           {serviceCategories.map((category, index) => (
             <div data-tilt="" key={category.id} id={category.id} data-service-card role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${total}: ${category.name}`} className="tilt-3d relative service-category-card home-tech-service-card group flex flex-col overflow-hidden rounded-2xl border border-[#bdd4ff]">
               <Link href={`/services/${category.id}`} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] shrink-0 overflow-hidden" style={{ backgroundColor: category.imageBackground }}>

@@ -19,7 +19,7 @@ export const builtInHomeServices: HomeServices = {
     photo: "/images/home/ambassador-presenting.jpg",
     photo_2: "",
     focus: "18% 50%",
-    badge: "From ₹6,999",
+    badge: "From ₹7,000",
     caption: "",
     button: "Explore websites",
     href: "/services/website-development",

@@ -45,6 +45,7 @@ export async function Hero() {
                       href={whatsapp ?? phone}
                       target={whatsapp ? "_blank" : undefined}
                       rel={whatsapp ? "noopener noreferrer" : undefined}
+                      dir="ltr"
                       className="text-base font-semibold text-white hover:underline lg:text-xl"
                     >
                       {business.phone}

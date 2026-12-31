@@ -126,7 +126,7 @@ export function ReelsBrowser({
       {layout === "row" ? (
         <div className="relative">
           <ul
-            ref={row}
+            data-ltr-track ref={row}
             className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:-mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
           >
             {reels.map((reel, i) => (
@@ -136,7 +136,7 @@ export function ReelsBrowser({
             ))}
           </ul>
           {reels.length > 4 ? (
-            <div className="mt-2 hidden justify-end gap-2 sm:flex">
+            <div data-slider-controls className="mt-2 hidden justify-end gap-2 sm:flex">
               <button type="button" onClick={() => scrollRow(-1)} aria-label="Scroll reels left" className="grid size-11 place-items-center rounded-full border border-[#CBD7EC] bg-white text-[#0B1533] hover:border-[#0B1533]">
                 <ChevronLeft className="size-5" aria-hidden />
               </button>

@@ -46,6 +46,12 @@ export const builtInSettings: Settings = {
     quote_label: "Get a quote",
     quote_link: "/contact",
   },
+  international: {
+    show_switcher: true,
+    arabic_enabled: true,
+    quote_label: "Get a quote",
+    quote_label_ar: "اطلب عرض سعر",
+  },
   feedback_page: {
     banner_image: "/images/feedback/feedback-banner.webp",
     banner_alt: "Your feedback matters: Sunrise Tech Origin",
@@ -149,6 +155,8 @@ const faq: Entry<"faq">[] = faqs.map((f) => ({
 export const builtInCollections: { [K in CollectionKey]: Entry<K>[] } = {
   gallery,
   live_demos,
+  // The built-in translations live in lib/content/arabic.ts; saved phrases are added on top.
+  arabic_phrases: [],
   blog,
   faq,
   testimonials: [],
@@ -160,7 +168,7 @@ export const builtInCollections: { [K in CollectionKey]: Entry<K>[] } = {
       id: "builtin-reel-1",
       video: "/videos/reels/website-offer.mp4",
       cover: "/videos/reels/website-offer.webp",
-      caption: "Great business idea, limited budget? Website development starting at ₹6,999.",
+      caption: "Great business idea, limited budget? Website development starting at ₹7,000.",
       category: "Offers",
       button_label: "Get a quote",
       button_link: "/contact",

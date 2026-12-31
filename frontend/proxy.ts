@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_COOKIE } from "@/lib/admin";
+import { REGION_COOKIE, REGION_MAX_AGE, regionFromCountry } from "@/lib/region";
 
 /** AI crawlers and assistant fetchers worth recording (search, live fetch and training). */
 const AI_AGENT = /GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|CCBot/;
@@ -11,7 +12,23 @@ export function proxy(request: NextRequest) {
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminGate(request, pathname, search);
 
   logAiTraffic(request, pathname);
-  return NextResponse.next();
+  const response = NextResponse.next();
+  rememberRegion(request, response);
+  return response;
+}
+
+/**
+ * First visit: remember the visitor's country from their location (Vercel's
+ * x-vercel-ip-country header), so prices and opening hours suit them. They can
+ * change it with the switcher in the header, which overwrites this cookie.
+ */
+function rememberRegion(request: NextRequest, response: NextResponse) {
+  if (request.cookies.has(REGION_COOKIE)) return;
+  response.cookies.set(REGION_COOKIE, regionFromCountry(request.headers.get("x-vercel-ip-country")), {
+    path: "/",
+    maxAge: REGION_MAX_AGE,
+    sameSite: "lax",
+  });
 }
 
 /**
@@ -58,6 +75,11 @@ export const config = {
   matcher: [
     "/admin",
     "/admin/:path*",
+    // Pages (not files or APIs) for visitors whose country isn't remembered yet.
+    {
+      source: "/((?!_next/|api/|media/|admin|.*\\..*).*)",
+      missing: [{ type: "cookie", key: "sto_region" }],
+    },
     // Matcher values must be literals (statically analysed at build time).
     {
       source: "/((?!_next/static|_next/image).*)",

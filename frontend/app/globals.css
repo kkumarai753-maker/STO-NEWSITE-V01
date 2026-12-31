@@ -1390,3 +1390,45 @@ html[data-bg="living"] .bg-fx {
 body {
   padding-top: var(--offer-strip-h, 0px);
 }
+
+/* ---- International visitors & Arabic (components/region) ---- */
+/* Outside India, prices stay hidden until "Get a quote" replaces them. */
+html[data-region]:not([data-region="IN"]) [data-price]:not([data-price-done]) {
+  visibility: hidden;
+}
+/* Arabic: hidden for a moment until the translation is applied. */
+html.i18n-wait body {
+  opacity: 0;
+}
+/* Phone numbers and emails keep reading left to right in Arabic. */
+html[dir="rtl"] .numeric,
+html[dir="rtl"] a[href^="tel:"],
+html[dir="rtl"] a[href^="mailto:"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* Arabic: the hero photos are mirrored so the text sits on the dark side. */
+html[dir="rtl"] .home-hero img,
+html[dir="rtl"] .home-hero-shade {
+  transform: scaleX(-1);
+}
+/* Arabic: sliders keep scrolling left to right (their buttons use scrollLeft); the cards inside read right to left. */
+html[dir="rtl"] [data-ltr-track] {
+  direction: ltr;
+}
+html[dir="rtl"] [data-ltr-track] > * {
+  direction: rtl;
+}
+/* Arabic: arrows in links and buttons point the reading way; slider controls stay as they are. */
+html[dir="rtl"] .lucide-arrow-right,
+html[dir="rtl"] .lucide-arrow-up-right {
+  transform: scaleX(-1);
+}
+html[dir="rtl"] [data-slider-controls],
+html[dir="rtl"] :has(> button[aria-controls]) {
+  direction: ltr;
+}
+html[dir="rtl"] [data-slider-controls] svg,
+html[dir="rtl"] button[aria-controls] svg {
+  transform: none;
+}

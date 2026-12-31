@@ -231,3 +231,18 @@ def test_live_demos_are_validated(admin_client):
     assert admin_client.post(f"{API}/admin/collections/live_demos", json={"data": {**demo, "group": "Games"}}).status_code == 422
     assert admin_client.post(f"{API}/admin/collections/live_demos", json={"data": {**demo, "url": "javascript:alert(1)"}}).status_code == 422
     assert admin_client.post(f"{API}/admin/collections/live_demos", json={"data": {**demo, "url": ""}}).status_code == 422
+
+
+def test_international_settings_and_arabic_phrases(admin_client):
+    good = {"show_switcher": True, "arabic_enabled": True, "quote_label": "Get a quote", "quote_label_ar": "اطلب عرض سعر"}
+    assert admin_client.post(f"{API}/admin/settings/international", json=good).status_code in (200, 201)
+    assert admin_client.get(f"{API}/content/settings/international").json()["value"]["quote_label_ar"] == "اطلب عرض سعر"
+    assert admin_client.post(f"{API}/admin/settings/international", json={**good, "quote_label": ""}).status_code == 422
+    assert admin_client.post(f"{API}/admin/settings/international", json={**good, "price": "1"}).status_code == 422
+
+    phrase = {"english": "Explore our services", "arabic": "استكشف خدماتنا"}
+    res = admin_client.post(f"{API}/admin/collections/arabic_phrases", json={"data": phrase})
+    assert res.status_code in (200, 201), res.text
+    public = admin_client.get(f"{API}/content/collections/arabic_phrases").json()
+    assert any(item["data"]["arabic"] == "استكشف خدماتنا" for item in public)
+    assert admin_client.post(f"{API}/admin/collections/arabic_phrases", json={"data": {**phrase, "arabic": ""}}).status_code == 422
